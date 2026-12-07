@@ -1419,16 +1419,23 @@ class Simple_MCP_Tools {
 
     /**
      * Значення для acf_update_value: ACF, як і для $_POST, чекає wp_slash-ене (його meta/option-шар
-     * робить wp_unslash) — інакше губився б один рівень зворотних слешів. Виняток — wp-loc: корені
-     * контейнерів (repeater/group/flexible/clone) перекладених опцій ("options_en") він пише сам через
-     * update_option БЕЗ wp_unslash, тож там слеші (і \' \") лягли б у сховище.
+     * робить wp_unslash) — інакше губився б один рівень зворотних слешів. Виняток — wp-loc до 1.13.5:
+     * корені контейнерів (repeater/group/flexible/clone) перекладених опцій ("options_en") він писав сам
+     * через update_option БЕЗ wp_unslash, тож там слеші (і \' \") лягли б у сховище. З 1.13.5 wp-loc
+     * знімає їх, як ACF, і такий виняток уже губив би слеші — тож для нього значення слешиться, як усюди.
      */
     private static function acf_slash($value, $t, $f) {
-        if ($t['type'] === 'option' && $t['acf_id'] !== $t['base'] && Simple_MCP::multilingual_system() === 'wp-loc'
+        if ($t['type'] === 'option' && $t['acf_id'] !== $t['base'] && self::wp_loc_keeps_option_slashes()
             && in_array((string) ($f['type'] ?? ''), ['group', 'clone', 'repeater', 'flexible_content'], true)) {
             return $value;
         }
         return wp_slash($value);
+    }
+
+    /** wp-loc до 1.13.5 пише рядки контейнерів перекладених опцій без wp_unslash (див. acf_slash). */
+    private static function wp_loc_keeps_option_slashes() {
+        return Simple_MCP::multilingual_system() === 'wp-loc'
+            && (!defined('WP_LOC_VERSION') || version_compare((string) WP_LOC_VERSION, '1.13.5', '<'));
     }
 
     /**
