@@ -27,7 +27,6 @@ class Simple_MCP_GitHub_Updater {
     private const CACHE_TTL    = 12 * HOUR_IN_SECONDS;
     private const FAIL_TTL     = HOUR_IN_SECONDS;
     private const CACHE_SCHEMA = 2; // формат кешу; записи старих версій (без schema) вважаються промахом
-    private const DESCRIPTION  = '<p>Simple MCP — приватний MCP-сервер для WordPress: власний ендпоінт поза REST API, персональні ключі з дзеркаленням ролей і прав WordPress, WP-CLI для адмінів (deny-list) та безпечні типізовані інструменти для контенту, Gutenberg-блоків, ACF, медіа та мультимовності.</p>';
 
     /** @var array|null Мемо запису (кеш або свіжа відповідь) на час запиту. */
     private $memo = null;
@@ -138,23 +137,30 @@ class Simple_MCP_GitHub_Updater {
             'last_updated'  => (string) ($data['published'] ?? ''),
             'download_link' => (string) ($data['package'] ?? ''),
             'sections'      => [
-                'description' => self::DESCRIPTION,
+                'description' => '<p>' . esc_html(self::description()) . '</p>',
                 'changelog'   => $this->changelog_html($data),
             ],
         ];
     }
 
+    /** Опис плагіна для вікна «Деталі» (той самий, що в заголовку плагіна) */
+    private static function description(): string {
+        return __('A private MCP server for WordPress: its own endpoint outside the REST API, personal keys that mirror WordPress roles and capabilities, WP-CLI for administrators (with a deny-list) and safe typed tools for content, Gutenberg blocks, ACF, media and multilingual sites.', 'simple-mcp');
+    }
+
     private function changelog_html(?array $data): string {
-        $releases = '<p><a href="' . esc_url($this->get_repository_url() . '/releases') . '">Усі релізи на GitHub</a></p>';
+        $releases = '<p><a href="' . esc_url($this->get_repository_url() . '/releases') . '">' . esc_html__('All releases on GitHub', 'simple-mcp') . '</a></p>';
         if (!$data) {
-            return '<p>Не вдалося отримати дані релізу з GitHub — спробуйте пізніше.</p>' . $releases;
+            return '<p>' . esc_html__('Could not get the release data from GitHub. Please try later.', 'simple-mcp') . '</p>' . $releases;
         }
         if ($this->is_branch_channel()) {
-            return '<p>Dev-канал (гілка <code>' . esc_html($this->get_branch()) . '</code>): пакет — zip гілки без контрольної суми. Список змін — у <a href="'
-                . esc_url($this->get_repository_url() . '/blob/' . $this->get_url_ref($this->get_branch()) . '/CHANGELOG.md') . '">CHANGELOG.md гілки</a>.</p>';
+            /* translators: 1: a branch name, 2: link to the branch's CHANGELOG.md */
+            return '<p>' . sprintf(esc_html__('Dev channel (branch %1$s): the package is the branch zip without a checksum. The changes are in %2$s.', 'simple-mcp'),
+                '<code>' . esc_html($this->get_branch()) . '</code>',
+                '<a href="' . esc_url($this->get_repository_url() . '/blob/' . $this->get_url_ref($this->get_branch()) . '/CHANGELOG.md') . '">' . esc_html__('the branch CHANGELOG.md', 'simple-mcp') . '</a>') . '</p>';
         }
         $body = trim((string) ($data['body'] ?? ''));
-        $html = $body !== '' ? self::markdown_to_html($body) : '<p>Опис змін до релізу не додано.</p>';
+        $html = $body !== '' ? self::markdown_to_html($body) : '<p>' . esc_html__('No release notes were added.', 'simple-mcp') . '</p>';
         return '<h4>' . esc_html($data['version']) . '</h4>' . $html . $releases;
     }
 
@@ -176,16 +182,18 @@ class Simple_MCP_GitHub_Updater {
             return $reply; // чужий пакет або dev-канал (без контрольної суми, як раніше)
         }
         if ($checksum_url === null) {
-            return new WP_Error('simple_mcp_untrusted_package', 'Simple MCP: пакет оновлення не є asset-ом simple-mcp.zip GitHub-релізу — оновлення скасовано. Перевірте оновлення ще раз.');
+            return new WP_Error('simple_mcp_untrusted_package', __('Simple MCP: the update package is not the simple-mcp.zip asset of a GitHub release, so the update was cancelled. Check for updates again.', 'simple-mcp'));
         }
 
         $sums = $this->http_get($checksum_url, 'text/plain', 15, true);
         if (is_wp_error($sums)) {
-            return new WP_Error('simple_mcp_checksum_unavailable', 'Simple MCP: не вдалося завантажити ' . self::ASSET . '.sha256 релізу (' . $sums->get_error_message() . ') — оновлення скасовано.');
+            /* translators: 1: a file name (simple-mcp.zip.sha256), 2: the error */
+            return new WP_Error('simple_mcp_checksum_unavailable', sprintf(__('Simple MCP: could not download the release\'s %1$s (%2$s), so the update was cancelled.', 'simple-mcp'), self::ASSET . '.sha256', $sums->get_error_message()));
         }
         $expected = self::parse_checksum($sums, self::ASSET);
         if ($expected === null) {
-            return new WP_Error('simple_mcp_checksum_invalid', 'Simple MCP: ' . self::ASSET . '.sha256 релізу має неочікуваний формат — оновлення скасовано.');
+            /* translators: %s: a file name (simple-mcp.zip.sha256) */
+            return new WP_Error('simple_mcp_checksum_invalid', sprintf(__('Simple MCP: the release\'s %s has an unexpected format, so the update was cancelled.', 'simple-mcp'), self::ASSET . '.sha256'));
         }
 
         if (is_string($reply) && $reply !== '' && is_file($reply)) {
@@ -199,18 +207,20 @@ class Simple_MCP_GitHub_Updater {
             }
             $file = download_url($package, 300);
             if (is_wp_error($file)) {
-                return new WP_Error('download_failed', 'Simple MCP: не вдалося завантажити пакет оновлення.', $file->get_error_message());
+                return new WP_Error('download_failed', __('Simple MCP: could not download the update package.', 'simple-mcp'), $file->get_error_message());
             }
         }
 
         $actual = hash_file('sha256', $file);
         if (!is_string($actual) || !hash_equals($expected, strtolower($actual))) {
             @unlink($file);
-            return new WP_Error('simple_mcp_checksum_mismatch', 'Simple MCP: SHA-256 завантаженого пакета не збігається з ' . self::ASSET . '.sha256 релізу — оновлення скасовано, файл видалено.');
+            /* translators: %s: a file name (simple-mcp.zip.sha256) */
+            return new WP_Error('simple_mcp_checksum_mismatch', sprintf(__('Simple MCP: the SHA-256 of the downloaded package does not match the release\'s %s, so the update was cancelled and the file deleted.', 'simple-mcp'), self::ASSET . '.sha256'));
         }
 
         if (is_object($upgrader) && isset($upgrader->skin) && is_object($upgrader->skin) && method_exists($upgrader->skin, 'feedback')) {
-            $upgrader->skin->feedback('SHA-256 пакета збігається з ' . self::ASSET . '.sha256 релізу.');
+            /* translators: %s: a file name (simple-mcp.zip.sha256) */
+            $upgrader->skin->feedback(sprintf(__('The package SHA-256 matches the release\'s %s.', 'simple-mcp'), self::ASSET . '.sha256'));
         }
         return $file;
     }

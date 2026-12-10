@@ -159,14 +159,15 @@ class Simple_MCP_Tools_Abilities {
             $name = $ability->get_name();
             $meta = (array) $ability->get_meta();
             if (!apply_filters('simple_mcp_expose_ability', self::exposed_meta($meta), $ability)) {
-                $hidden[$name] = 'немає позначки MCP (meta.mcp.public або meta.public)';
+                $hidden[$name] = __('no MCP mark (meta.mcp.public or meta.public)', 'simple-mcp');
                 continue;
             }
             $tool = self::tool_name($name);
             if ($tool === '') {
-                $hidden[$name] = 'ім\'я не перетворюється на ім\'я інструмента';
+                $hidden[$name] = __('the name does not turn into a tool name', 'simple-mcp');
             } elseif (isset($tools[$tool])) {
-                $hidden[$name] = 'те саме ім\'я інструмента, що й у ' . $tools[$tool]->get_name();
+                /* translators: %s: another ability's name */
+                $hidden[$name] = sprintf(__('the same tool name as %s', 'simple-mcp'), $tools[$tool]->get_name());
             } else {
                 $tools[$tool] = $ability;
             }

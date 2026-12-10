@@ -4,7 +4,8 @@
  *
  *   php bin/check-package.php build/simple-mcp
  *
- * Every file simple-mcp.php requires is present, includes/tools/ holds the tool modules, and every
+ * Every file simple-mcp.php requires is present, includes/tools/ holds the tool modules, the Ukrainian translation
+ * languages/simple-mcp-uk.mo is there, and every
  * PHP file in the package passes `php -l` with the running PHP. Exit code 1 on any problem.
  */
 if (PHP_SAPI !== 'cli') exit(1);
@@ -24,6 +25,8 @@ foreach ($targets as $rel) {
     if (!is_file($dir . '/' . $rel)) $errors[] = 'missing required file: ' . $rel;
 }
 if (!glob($dir . '/includes/tools/*.php')) $errors[] = 'includes/tools/ holds no tool modules';
+// Переклад інтерфейсу (2.7.9+): без нього адмінка на українських сайтах стала б англійською
+if (!is_file($dir . '/languages/simple-mcp-uk.mo')) $errors[] = 'missing languages/simple-mcp-uk.mo (the Ukrainian translation)';
 
 $files = [];
 $it    = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS));

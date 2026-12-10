@@ -1,0 +1,1227 @@
+# Copyright (C) 2026 Vitalii Kaplia
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Project-Id-Version: Simple MCP 2.7.9\n"
+"Report-Msgid-Bugs-To: https://github.com/vitaliikaplia/simple-mcp/issues\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-10T22:30:12+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: simple-mcp\n"
+
+#. Plugin Name of the plugin
+#: simple-mcp.php
+msgid "Simple MCP"
+msgstr ""
+
+#. Description of the plugin
+#: simple-mcp.php
+#: includes/class-simple-mcp-github-updater.php:148
+msgid "A private MCP server for WordPress: its own endpoint outside the REST API, personal keys that mirror WordPress roles and capabilities, WP-CLI for administrators (with a deny-list) and safe typed tools for content, Gutenberg blocks, ACF, media and multilingual sites."
+msgstr ""
+
+#. Author of the plugin
+#: simple-mcp.php
+msgid "Vitalii Kaplia"
+msgstr ""
+
+#. Author URI of the plugin
+#: simple-mcp.php
+msgid "https://kaplia.pro/"
+msgstr ""
+
+#: includes/class-admin.php:21
+#: includes/class-admin.php:467
+msgid "Connection"
+msgstr ""
+
+#: includes/class-admin.php:22
+msgid "Permissions"
+msgstr ""
+
+#: includes/class-admin.php:23
+msgid "Tools"
+msgstr ""
+
+#: includes/class-admin.php:25
+#: includes/class-admin.php:103
+#: includes/class-admin.php:603
+msgid "Settings"
+msgstr ""
+
+#: includes/class-admin.php:26
+msgid "Log"
+msgstr ""
+
+#: includes/class-admin.php:37
+msgid "hourly"
+msgstr ""
+
+#: includes/class-admin.php:38
+msgid "twice a day"
+msgstr ""
+
+#: includes/class-admin.php:39
+msgid "daily"
+msgstr ""
+
+#: includes/class-admin.php:40
+msgid "weekly"
+msgstr ""
+
+#. translators: %s: a tab name quoted in running text (“Permissions”)
+#: includes/class-admin.php:77
+#, php-format
+msgctxt "tab name in text"
+msgid "“%s”"
+msgstr ""
+
+#: includes/class-admin.php:111
+msgid "MCP access (content core)"
+msgstr ""
+
+#: includes/class-admin.php:111
+msgid "Off: the role has no MCP access at all."
+msgstr ""
+
+#: includes/class-admin.php:112
+#: includes/class-user-keys.php:43
+msgid "Blocks"
+msgstr ""
+
+#: includes/class-admin.php:113
+#: includes/class-user-keys.php:44
+msgid "Multilingual"
+msgstr ""
+
+#: includes/class-admin.php:113
+msgid "wploc_get_translations / link / create; with WP-LOC 1.13.1 and “Plugin and theme tools”, wp-loc-get-translations / link / create instead. Off: no translation tools at all."
+msgstr ""
+
+#: includes/class-admin.php:114
+#: includes/class-user-keys.php:45
+msgid "Content and discovery"
+msgstr ""
+
+#: includes/class-admin.php:115
+#: includes/class-admin.php:244
+#: includes/class-user-keys.php:46
+msgid "Plugin and theme tools"
+msgstr ""
+
+#: includes/class-admin.php:115
+msgid "WordPress Abilities that other plugins and the theme marked for MCP (meta.mcp.public). Each tool's permissions are checked by its own plugin, with native WordPress capabilities."
+msgstr ""
+
+#: includes/class-admin.php:116
+msgid "Direct WP-CLI. WP-CLI does not check roles (full database access), so only for roles with manage_options."
+msgstr ""
+
+#: includes/class-admin.php:117
+#: includes/class-user-keys.php:48
+msgid "Server operations"
+msgstr ""
+
+#: includes/class-admin.php:117
+msgid "wp-config + plugin/theme install/update/delete via wp_cli. Works only together with wp_cli."
+msgstr ""
+
+#: includes/class-admin.php:227
+msgid "wp-config constant"
+msgstr ""
+
+#: includes/class-admin.php:228
+msgid "settings"
+msgstr ""
+
+#: includes/class-admin.php:229
+msgid "auto-detected"
+msgstr ""
+
+#: includes/class-admin.php:246
+msgid "The Abilities API arrived in WordPress 6.9. This site does not have it, so the agent sees no tools of other plugins."
+msgstr ""
+
+#. translators: 1: a plugin version (2.7.1), 2: link to the Permissions tab
+#: includes/class-admin.php:257
+#, php-format
+msgid "This site was updated from a version before %1$s, so plugin and theme tools are off for every role here: the agent sees exactly what it saw before the update. To show them, turn on the “Plugin and theme tools” row on the %2$s tab."
+msgstr ""
+
+#. translators: 1: <code>'meta' => ['mcp' => ['public' => true]]</code>, 2: <code>'public' => true</code>, 3: link to the Permissions tab
+#: includes/class-admin.php:264
+#, php-format
+msgid "Other plugins and the theme give the agent their tools as <strong>WordPress Abilities</strong> (<code>wp_register_ability</code>) marked %1$s (or %2$s), the same way as for the official WordPress MCP Adapter. The agent sees them if the role has “Plugin and theme tools” on the %3$s tab; the plugin itself checks the permissions of every call, Simple MCP keeps the log and the limits."
+msgstr ""
+
+#: includes/class-admin.php:268
+msgid "Agent tool"
+msgstr ""
+
+#: includes/class-admin.php:268
+msgid "What it does"
+msgstr ""
+
+#: includes/class-admin.php:268
+msgid "Kind"
+msgstr ""
+
+#: includes/class-admin.php:272
+msgid "read-only"
+msgstr ""
+
+#: includes/class-admin.php:272
+msgid "changes data (may delete)"
+msgstr ""
+
+#: includes/class-admin.php:272
+msgid "changes data"
+msgstr ""
+
+#. translators: %s: a row of the permissions matrix (Multilingual)
+#: includes/class-admin.php:282
+#, php-format
+msgid "also needs the “%s” row"
+msgstr ""
+
+#: includes/class-admin.php:289
+msgid "No plugin or theme has marked its abilities for MCP yet."
+msgstr ""
+
+#. translators: %d: number of abilities
+#: includes/class-admin.php:295
+#, php-format
+msgid "Not shown to the agent: %d"
+msgstr ""
+
+#. translators: 1: an agent (ChatGPT), 2: its host (chatgpt.com)
+#: includes/class-admin.php:312
+#, php-format
+msgid "%1$s (%2$s and subdomains)"
+msgstr ""
+
+#: includes/class-admin.php:317
+msgid "Connecting agents with OAuth"
+msgstr ""
+
+#. translators: %s: link to the Permissions tab
+#: includes/class-admin.php:320
+#, php-format
+msgid "ChatGPT, Claude, Gemini, Codex or Claude Code connect <strong>without a key</strong>: the agent gets only the endpoint address, opens the WordPress login itself, and the person clicks “Allow”. The connection becomes a named key of that user (marked “OAuth”) and has exactly the permissions of their role (%s tab); revoke it below or in the profile. Personal keys keep working regardless of this switch."
+msgstr ""
+
+#: includes/class-admin.php:328
+msgid "allow agents to connect with OAuth"
+msgstr ""
+
+#: includes/class-admin.php:329
+msgid "Off: the OAuth addresses answer like ordinary missing pages, and OAuth tokens already issued stop working (connections and keys stay)."
+msgstr ""
+
+#. translators: 1: the endpoint address, 2 and 3: OAuth metadata addresses
+#: includes/class-admin.php:333
+#, php-format
+msgid "Address for the agent: %1$s · metadata: %2$s, %3$s"
+msgstr ""
+
+#: includes/class-admin.php:341
+msgid "WP-CLI for OAuth"
+msgstr ""
+
+#: includes/class-admin.php:342
+msgid "OAuth connections get <code>wp_cli</code> (and server operations) if the user's role allows them"
+msgstr ""
+
+#. translators: %s: link to the Permissions tab
+#: includes/class-admin.php:345
+#, php-format
+msgid "WP-CLI follows the role (only roles with <code>manage_options</code>, %s tab). Untick it so that no OAuth connection has WP-CLI; keys are not affected."
+msgstr ""
+
+#: includes/class-admin.php:348
+msgid "Redirect addresses"
+msgstr ""
+
+#: includes/class-admin.php:349
+msgid "allow any address (not only known agents)"
+msgstr ""
+
+#. translators: %s: list of known agents with their hosts
+#: includes/class-admin.php:352
+#, php-format
+msgid "By default the consent code goes only to known agents: %s, and to apps on the person's computer (loopback <code>http://127.0.0.1:port</code> for Codex and Claude Code; custom schemes such as <code>cursor://</code>). Any address is for other clients; the consent screen shows the person where the answer goes."
+msgstr ""
+
+#: includes/class-admin.php:355
+#: includes/class-admin.php:589
+#: includes/class-admin.php:709
+msgid "Save"
+msgstr ""
+
+#: includes/class-admin.php:358
+msgid "Connected agents"
+msgstr ""
+
+#: includes/class-admin.php:360
+msgid "No agent is connected yet."
+msgstr ""
+
+#: includes/class-admin.php:363
+msgid "Agent"
+msgstr ""
+
+#: includes/class-admin.php:363
+#: includes/class-admin.php:755
+msgid "User"
+msgstr ""
+
+#: includes/class-admin.php:363
+msgid "Answers to"
+msgstr ""
+
+#: includes/class-admin.php:363
+msgid "Connected"
+msgstr ""
+
+#: includes/class-admin.php:363
+msgid "Last call"
+msgstr ""
+
+#: includes/class-admin.php:381
+msgid "not yet"
+msgstr ""
+
+#. translators: %s: name of an agent connection
+#: includes/class-admin.php:385
+#, php-format
+msgid "Revoke the connection “%s”? The agent loses access at once."
+msgstr ""
+
+#: includes/class-admin.php:386
+#: includes/class-user-keys.php:204
+msgid "Revoke"
+msgstr ""
+
+#. translators: %s: link to the Log tab
+#: includes/class-admin.php:394
+#, php-format
+msgid "If a cloud agent says “Couldn't reach” or gets 429 while the %s tab has no refusal row, check the hosting protection: blocking the User-Agent <code>Claude-User</code> / <code>ClaudeBot</code> (403) and the JS/Captcha check of “suspicious IPs” (429) must be off for this site."
+msgstr ""
+
+#: includes/class-admin.php:422
+msgid "Saved."
+msgstr ""
+
+#: includes/class-admin.php:425
+msgid "Connection revoked: the agent no longer has access."
+msgstr ""
+
+#. translators: %s: the rejected settings (wp, php (CLI))
+#: includes/class-admin.php:430
+#, php-format
+msgid "An invalid path was not saved: %s. It needs an absolute path to a file named php/php8.x (CLI PHP) or wp/wp-cli.phar (WP-CLI) that exists and runs as the web server user; the previous value stays."
+msgstr ""
+
+#: includes/class-admin.php:434
+msgid "Simple MCP sections"
+msgstr ""
+
+#: includes/class-admin.php:470
+msgid "Endpoint"
+msgstr ""
+
+#: includes/class-admin.php:473
+msgid "The HTTPS check is off with the <code>SIMPLE_MCP_ALLOW_INSECURE</code> constant: keys may travel in plain text. For local development only, never in production."
+msgstr ""
+
+#: includes/class-admin.php:475
+msgid "This request did not come over HTTPS, so the endpoint will refuse such requests (HTTPS required). Behind a TLS proxy (Cloudflare, a load balancer) add its addresses to the <code>SIMPLE_MCP_TRUSTED_PROXIES</code> constant (then <code>X-Forwarded-Proto</code> counts); <code>SIMPLE_MCP_ALLOW_INSECURE</code> is for local development only."
+msgstr ""
+
+#. translators: 1: link to the Settings tab, 2: link to the OAuth tab
+#: includes/class-admin.php:479
+#, php-format
+msgid "Transport: Streamable HTTP, POST only (GET → 405, no SSE). Connection check: JSON-RPC <code>ping</code>. The path is changed on the %1$s tab, connecting without a key on the %2$s tab."
+msgstr ""
+
+#: includes/class-admin.php:483
+msgid "Access key"
+msgstr ""
+
+#: includes/class-admin.php:486
+msgid "Access keys are personal."
+msgstr ""
+
+#. translators: %d: the most keys a user may have
+#: includes/class-admin.php:489
+#, php-format
+msgid "A key to manage WordPress over MCP belongs to one user and their role. Keys are generated in the profile settings: up to %d named key per user (one per device or client), each revoked separately."
+msgid_plural "A key to manage WordPress over MCP belongs to one user and their role. Keys are generated in the profile settings: up to %d named keys per user (one per device or client), each revoked separately."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-admin.php:493
+msgid "My profile → MCP key"
+msgstr ""
+
+#: includes/class-admin.php:494
+msgid "Users (other people's keys)"
+msgstr ""
+
+#. translators: 1: link to the Log tab, 2: link to the Permissions tab
+#: includes/class-admin.php:498
+#, php-format
+msgid "An administrator can generate or revoke any user's key on that user's edit screen: the key records who created it, and generating and revoking are written to the %1$s tab. What a key can do is set by the user's role and the %2$s tab."
+msgstr ""
+
+#: includes/class-admin.php:517
+msgid "Role permissions"
+msgstr ""
+
+#: includes/class-admin.php:519
+msgid "Each personal key works within its user's role: the tool groups allowed here decide what shows in <code>tools/list</code>, and inside, every call also checks <strong>native WordPress capabilities</strong> (an author cannot edit someone else's post, publishing needs <code>publish_posts</code>, options need <code>manage_options</code>, and so on). <code>wp_cli</code> and server operations are available only to roles with <code>manage_options</code>: WP-CLI does not check roles, so for others it would be privilege escalation."
+msgstr ""
+
+#. translators: %s: the multilingual plugin (WP-LOC, WPML)
+#: includes/class-admin.php:523
+#, php-format
+msgid "Multilingual: %s"
+msgstr ""
+
+#: includes/class-admin.php:525
+msgid "No multilingual plugin found: the group is hidden for everyone"
+msgstr ""
+
+#: includes/class-admin.php:531
+msgid "Permission"
+msgstr ""
+
+#. translators: %s: link to the Tools tab
+#: includes/class-admin.php:549
+#, php-format
+msgid "Which ones: see the %s tab."
+msgstr ""
+
+#: includes/class-admin.php:559
+msgid "Unavailable: the role lacks manage_options (protection against privilege escalation)"
+msgstr ""
+
+#: includes/class-admin.php:563
+msgid "No active multilingual plugin (WP-LOC / WPML)"
+msgstr ""
+
+#: includes/class-admin.php:567
+msgid "The Abilities API arrived in WordPress 6.9. This site does not have it."
+msgstr ""
+
+#: includes/class-admin.php:571
+msgid "Locked: DISALLOW_FILE_MODS is set in wp-config"
+msgstr ""
+
+#: includes/class-admin.php:588
+msgid "Custom roles appear automatically. A new role has no MCP access by default: turn it on deliberately. If a user has several roles, their permissions are the union of those roles' permissions."
+msgstr ""
+
+#: includes/class-admin.php:606
+msgid "Enabled"
+msgstr ""
+
+#: includes/class-admin.php:607
+msgid "the MCP server is active"
+msgstr ""
+
+#: includes/class-admin.php:610
+msgid "Endpoint path"
+msgstr ""
+
+#: includes/class-admin.php:612
+msgid "The part of the URL after the domain. Default: <code>simple-mcp</code>."
+msgstr ""
+
+#: includes/class-admin.php:617
+msgid "One command prefix per line. A command that starts with one is blocked. Applies to <code>wp_cli</code> (all keys, administrators' included)."
+msgstr ""
+
+#: includes/class-admin.php:622
+msgid "Empty = any IP. Exact IPv4/IPv6 addresses (in any notation, compared normalized) or CIDR of both versions (e.g. <code>203.0.113.0/24</code>, <code>2001:db8::/32</code>). The client IP is <code>REMOTE_ADDR</code>, or the one from <code>X-Forwarded-For</code> only when the request came from a trusted proxy."
+msgstr ""
+
+#: includes/class-admin.php:625
+msgid "Trusted proxies"
+msgstr ""
+
+#: includes/class-admin.php:630
+msgid "not set: <code>X-Forwarded-For</code> / <code>X-Forwarded-Proto</code> are ignored"
+msgstr ""
+
+#. translators: %s: an example line for wp-config.php
+#: includes/class-admin.php:634
+#, php-format
+msgid "View only: set in wp-config, e.g. %s From these addresses (IP or CIDR) <code>X-Forwarded-For</code> (the rightmost untrusted address) and <code>X-Forwarded-Proto</code> are taken into account."
+msgstr ""
+
+#. translators: 1: client IP, 2: REMOTE_ADDR, 3: yes or no
+#: includes/class-admin.php:638
+#, php-format
+msgid "This request: client IP %1$s (REMOTE_ADDR %2$s), HTTPS: %3$s."
+msgstr ""
+
+#: includes/class-admin.php:641
+msgid "yes"
+msgstr ""
+
+#: includes/class-admin.php:641
+msgid "no"
+msgstr ""
+
+#: includes/class-admin.php:645
+msgid "Rate limit"
+msgstr ""
+
+#: includes/class-admin.php:646
+msgid "/ min per user"
+msgstr ""
+
+#: includes/class-admin.php:646
+msgid "(0 = no limit)"
+msgstr ""
+
+#. translators: 1: messages in a batch, 2: failed attempts, 3: minutes
+#: includes/class-admin.php:649
+#, php-format
+msgid "Every HTTP request; in a JSON-RPC batch (protocol 2025-03-26, up to %1$d messages) also every tools/call. After %2$d failed authentication attempts within %3$d min an IP gets 429 until the window ends."
+msgstr ""
+
+#: includes/class-admin.php:653
+msgid "Keep the log"
+msgstr ""
+
+#: includes/class-admin.php:654
+msgid "days"
+msgstr ""
+
+#: includes/class-admin.php:654
+msgid "(0 = never delete)"
+msgstr ""
+
+#: includes/class-admin.php:655
+msgid "Older entries are deleted by the automatic cleanup (below) while it is on."
+msgstr ""
+
+#: includes/class-admin.php:658
+msgid "Automatic cleanup"
+msgstr ""
+
+#: includes/class-admin.php:659
+msgid "on"
+msgstr ""
+
+#: includes/class-admin.php:660
+msgid "How often to clean up"
+msgstr ""
+
+#. translators: %s: link to the Log tab
+#: includes/class-admin.php:667
+#, php-format
+msgid "Deletes log entries older than “Keep the log”, expired OAuth codes and tokens, connections of revoked keys, OAuth clients without connections older than 30 days, and abandoned chunked uploads. Run by the WP-Cron event <code>simple_mcp_prune</code>, and where WP-Cron is off (<code>DISABLE_WP_CRON</code>) by the plugin itself after agent requests and when this page is opened, no more often than the chosen interval. Off: none of this is cleaned up by itself; the log can be cleared by hand on the %s tab."
+msgstr ""
+
+#. translators: %s: date and time, or "never"
+#: includes/class-admin.php:671
+#, php-format
+msgid "Last run: %s."
+msgstr ""
+
+#. translators: %s: date and time, or "never"
+#: includes/class-admin.php:671
+msgid "never"
+msgstr ""
+
+#: includes/class-admin.php:675
+msgid "Path to wp"
+msgstr ""
+
+#: includes/class-admin.php:675
+msgid "auto (e.g. /opt/homebrew/bin/wp)"
+msgstr ""
+
+#: includes/class-admin.php:675
+msgid "Empty = auto-detect. Fill it in if wp is not in the web server's PATH."
+msgstr ""
+
+#: includes/class-admin.php:676
+msgid "Path to php (CLI)"
+msgstr ""
+
+#: includes/class-admin.php:676
+msgid "auto (e.g. /opt/homebrew/bin/php)"
+msgstr ""
+
+#: includes/class-admin.php:676
+msgid "CLI PHP for wp-cli. Empty = auto-detect (php of the same major.minor version as the site)."
+msgstr ""
+
+#. translators: %s: a constant name (SIMPLE_MCP_WP_BIN)
+#: includes/class-admin.php:686
+#, php-format
+msgid "Set by the %s constant in wp-config: it takes priority and cannot be changed here."
+msgstr ""
+
+#. translators: 1: a hint sentence, 2: file names (wp/wp-cli.phar), 3: a constant name
+#: includes/class-admin.php:690
+#, php-format
+msgid "%1$s A path from the settings is accepted only if it is absolute and leads to a %2$s file that exists and runs (under open_basedir it is checked with a test run); the %3$s constant in wp-config takes priority."
+msgstr ""
+
+#. translators: 1: a path, 2: where it comes from (settings, auto-detected), with the PHP version
+#: includes/class-admin.php:696
+#, php-format
+msgid "Now: %1$s (%2$s)"
+msgstr ""
+
+#. translators: 1: the site's PHP version (8.3), 2: the version found, in brackets, or nothing
+#: includes/class-admin.php:701
+#, php-format
+msgid "Warning: CLI PHP %1$s (the site's version) was not found, so wp-cli will run with another version%2$s, and theme or composer platform checks may fail. Set the path by hand or the <code>SIMPLE_MCP_PHP_BIN</code> constant."
+msgstr ""
+
+#: includes/class-admin.php:727
+msgid "Recent calls"
+msgstr ""
+
+#: includes/class-admin.php:730
+msgid "Log cleared."
+msgstr ""
+
+#: includes/class-admin.php:737
+msgid "From"
+msgstr ""
+
+#: includes/class-admin.php:739
+msgid "To"
+msgstr ""
+
+#: includes/class-admin.php:741
+msgid "Filter"
+msgstr ""
+
+#: includes/class-admin.php:743
+msgid "Reset"
+msgstr ""
+
+#: includes/class-admin.php:747
+msgid "Clear the whole call log? This cannot be undone."
+msgstr ""
+
+#: includes/class-admin.php:750
+msgid "Clear log"
+msgstr ""
+
+#: includes/class-admin.php:755
+msgid "Time"
+msgstr ""
+
+#: includes/class-admin.php:755
+msgid "Tool"
+msgstr ""
+
+#: includes/class-admin.php:755
+msgid "Status"
+msgstr ""
+
+#: includes/class-admin.php:755
+msgid "Duration"
+msgstr ""
+
+#: includes/class-admin.php:755
+msgid "Arguments / details"
+msgstr ""
+
+#: includes/class-admin.php:758
+msgid "No calls in the chosen period."
+msgstr ""
+
+#: includes/class-admin.php:758
+msgid "No calls yet."
+msgstr ""
+
+#: includes/class-admin.php:770
+msgid "the user no longer exists"
+msgstr ""
+
+#: includes/class-admin.php:775
+msgid "key id"
+msgstr ""
+
+#. translators: %s: a duration in milliseconds
+#: includes/class-admin.php:783
+#, php-format
+msgid "%s ms"
+msgstr ""
+
+#. translators: 1: first row, 2: last row, 3: all rows
+#: includes/class-admin.php:798
+#, php-format
+msgid "%1$d–%2$d of %3$d"
+msgstr ""
+
+#: includes/class-auth.php:277
+msgid "Key from before 2.5.0 (legacy)"
+msgstr ""
+
+#: includes/class-auth.php:298
+msgid "Invalid user."
+msgstr ""
+
+#. translators: %d: the most keys a user may have
+#: includes/class-auth.php:301
+#, php-format
+msgid "The user already has %d key: revoke one you do not need to create a new one."
+msgid_plural "The user already has %d keys: revoke one you do not need to create a new one."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: date and time
+#: includes/class-auth.php:307
+#, php-format
+msgid "Key of %s"
+msgstr ""
+
+#: includes/class-auth.php:330
+msgid "The key could not be saved."
+msgstr ""
+
+#: includes/class-oauth-server.php:74
+msgid "HTTPS required"
+msgstr ""
+
+#: includes/class-oauth-server.php:74
+msgid "Agents can connect only over HTTPS."
+msgstr ""
+
+#: includes/class-oauth-server.php:87
+msgid "Error"
+msgstr ""
+
+#: includes/class-oauth-server.php:87
+msgid "The request could not be processed. Please try again."
+msgstr ""
+
+#: includes/class-oauth-server.php:378
+msgid "Method not supported"
+msgstr ""
+
+#: includes/class-oauth-server.php:378
+msgid "This address accepts only GET and POST."
+msgstr ""
+
+#: includes/class-oauth-server.php:384
+msgid "Agent not recognized"
+msgstr ""
+
+#: includes/class-oauth-server.php:384
+msgid "This agent is not registered on the site. Start connecting again in the agent."
+msgstr ""
+
+#. translators: %s: link "Open it again"
+#: includes/class-oauth-server.php:406
+msgid "Page expired"
+msgstr ""
+
+#. translators: %s: link "Open it again"
+#: includes/class-oauth-server.php:406
+#, php-format
+msgid "The consent form has expired. %s."
+msgstr ""
+
+#: includes/class-oauth-server.php:407
+msgid "Open it again"
+msgstr ""
+
+#: includes/class-oauth-server.php:519
+msgid "This agent is not registered on the site (or its registration was cleaned up long ago). Start connecting again in the agent."
+msgstr ""
+
+#: includes/class-oauth-server.php:520
+msgid "The agent asked to send the answer to an address it did not register. No answer was sent."
+msgstr ""
+
+#. translators: %s: where the agent wants the answer (a host)
+#: includes/class-oauth-server.php:522
+#, php-format
+msgid "The site allows connecting only known AI agents (ChatGPT, Claude, Gemini, apps on your computer), and this agent sends the answer to “%s”. The site administrator can allow any address in the Simple MCP settings."
+msgstr ""
+
+#: includes/class-oauth-server.php:525
+msgid "Connection not possible"
+msgstr ""
+
+#. translators: %s: the agent's name
+#: includes/class-oauth-server.php:536
+#, php-format
+msgid "Done: returning to “%s”"
+msgstr ""
+
+#. translators: %s: the agent's name
+#: includes/class-oauth-server.php:536
+#, php-format
+msgid "Returning to “%s”"
+msgstr ""
+
+#: includes/class-oauth-server.php:537
+msgid "The connection is allowed. If the agent did not open by itself, click “Continue”."
+msgstr ""
+
+#: includes/class-oauth-server.php:537
+msgid "The connection was not allowed."
+msgstr ""
+
+#: includes/class-oauth-server.php:538
+msgid "Continue"
+msgstr ""
+
+#: includes/class-oauth-server.php:539
+msgid "Connection allowed"
+msgstr ""
+
+#: includes/class-oauth-server.php:539
+msgid "Connection cancelled"
+msgstr ""
+
+#: includes/class-oauth-server.php:558
+msgid "MCP client"
+msgstr ""
+
+#. translators: 1: the agent's name, 2: the site's name
+#: includes/class-oauth-server.php:578
+#, php-format
+msgid "Connect “%1$s” to the site “%2$s”?"
+msgstr ""
+
+#. translators: %s: where the answer goes (a host)
+#: includes/class-oauth-server.php:582
+#, php-format
+msgid "Unknown agent · the answer goes to “%s”"
+msgstr ""
+
+#: includes/class-oauth-server.php:585
+msgid "Your role on this site has no MCP access, so the agent cannot be connected. Ask the site administrator."
+msgstr ""
+
+#: includes/class-oauth-server.php:587
+msgid "The agent will act <strong>as you</strong>, with the permissions of your role:"
+msgstr ""
+
+#. translators: %s: a user login, with roles in brackets
+#: includes/class-oauth-server.php:589
+#, php-format
+msgid "user %s"
+msgstr ""
+
+#. translators: %s: tool groups joined with ·
+#: includes/class-oauth-server.php:591
+#, php-format
+msgid "tools: %s"
+msgstr ""
+
+#: includes/class-oauth-server.php:592
+msgid "including WP-CLI: full access to the site and its database"
+msgstr ""
+
+#: includes/class-oauth-server.php:593
+msgid "every call is logged; you can revoke the connection at any time in your profile (Simple MCP — access keys)"
+msgstr ""
+
+#. translators: %s: where the answer goes (a host or an address)
+#: includes/class-oauth-server.php:595
+#, php-format
+msgid "The answer goes to: %s. The agent's name is only what it says about itself; trust the address."
+msgstr ""
+
+#. translators: %s: a user login, with the email in brackets
+#: includes/class-oauth-server.php:598
+#, php-format
+msgid "You are signed in as %s."
+msgstr ""
+
+#: includes/class-oauth-server.php:599
+msgid "Not you?"
+msgstr ""
+
+#. translators: %s: the connection's name
+#: includes/class-oauth-server.php:607
+#, php-format
+msgid "This agent is already connected as “%s”: the connection will be renewed, no new key appears."
+msgstr ""
+
+#. translators: %d: the most keys a user may have
+#: includes/class-oauth-server.php:610
+#, php-format
+msgid "You already have %d key or connection: revoke one you do not need in your profile to connect a new agent."
+msgid_plural "You already have %d keys and connections: revoke one you do not need in your profile to connect a new agent."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-oauth-server.php:613
+msgid "Agent name"
+msgstr ""
+
+#: includes/class-oauth-server.php:617
+msgid "Allow"
+msgstr ""
+
+#: includes/class-oauth-server.php:618
+msgid "Cancel"
+msgstr ""
+
+#: includes/class-oauth-server.php:620
+msgid "Connect an agent"
+msgstr ""
+
+#. translators: 1: the site's name, 2: the agent's name
+#: includes/class-oauth-server.php:633
+#, php-format
+msgid "[%1$s] AI agent “%2$s” connected"
+msgstr ""
+
+#. translators: %s: the person's name
+#: includes/class-oauth-server.php:636
+#, php-format
+msgid "Hello, %s!"
+msgstr ""
+
+#. translators: 1: a user login, 2: the site's address, 3: the agent's name
+#: includes/class-oauth-server.php:639
+#, php-format
+msgid "The AI agent “%3$s” was connected with OAuth to your account “%1$s” on %2$s."
+msgstr ""
+
+#. translators: %s: a host
+#: includes/class-oauth-server.php:641
+#, php-format
+msgid "The agent receives answers at: %s"
+msgstr ""
+
+#. translators: %s: date and time
+#: includes/class-oauth-server.php:643
+#, php-format
+msgid "When: %s"
+msgstr ""
+
+#: includes/class-oauth-server.php:645
+msgid "The agent acts as you, with the permissions of your role, and every call it makes is written to the Simple MCP log."
+msgstr ""
+
+#: includes/class-oauth-server.php:647
+msgid "If this was not you, revoke the connection in your profile (the “Simple MCP — access keys” section):"
+msgstr ""
+
+#: includes/class-oauth.php:249
+msgid "An agent on this computer"
+msgstr ""
+
+#: includes/class-oauth.php:261
+msgid "An app on this computer"
+msgstr ""
+
+#: includes/class-simple-mcp-github-updater.php:152
+msgid "All releases on GitHub"
+msgstr ""
+
+#: includes/class-simple-mcp-github-updater.php:154
+msgid "Could not get the release data from GitHub. Please try later."
+msgstr ""
+
+#. translators: 1: a branch name, 2: link to the branch's CHANGELOG.md
+#: includes/class-simple-mcp-github-updater.php:158
+#, php-format
+msgid "Dev channel (branch %1$s): the package is the branch zip without a checksum. The changes are in %2$s."
+msgstr ""
+
+#: includes/class-simple-mcp-github-updater.php:160
+msgid "the branch CHANGELOG.md"
+msgstr ""
+
+#: includes/class-simple-mcp-github-updater.php:163
+msgid "No release notes were added."
+msgstr ""
+
+#: includes/class-simple-mcp-github-updater.php:185
+msgid "Simple MCP: the update package is not the simple-mcp.zip asset of a GitHub release, so the update was cancelled. Check for updates again."
+msgstr ""
+
+#. translators: 1: a file name (simple-mcp.zip.sha256), 2: the error
+#: includes/class-simple-mcp-github-updater.php:191
+#, php-format
+msgid "Simple MCP: could not download the release's %1$s (%2$s), so the update was cancelled."
+msgstr ""
+
+#. translators: %s: a file name (simple-mcp.zip.sha256)
+#: includes/class-simple-mcp-github-updater.php:196
+#, php-format
+msgid "Simple MCP: the release's %s has an unexpected format, so the update was cancelled."
+msgstr ""
+
+#: includes/class-simple-mcp-github-updater.php:210
+msgid "Simple MCP: could not download the update package."
+msgstr ""
+
+#. translators: %s: a file name (simple-mcp.zip.sha256)
+#: includes/class-simple-mcp-github-updater.php:218
+#, php-format
+msgid "Simple MCP: the SHA-256 of the downloaded package does not match the release's %s, so the update was cancelled and the file deleted."
+msgstr ""
+
+#. translators: %s: a file name (simple-mcp.zip.sha256)
+#: includes/class-simple-mcp-github-updater.php:223
+#, php-format
+msgid "The package SHA-256 matches the release's %s."
+msgstr ""
+
+#: includes/class-user-keys.php:42
+msgid "Content core (posts, ACF, media)"
+msgstr ""
+
+#. translators: %d: a user ID
+#: includes/class-user-keys.php:58
+#, php-format
+msgid "#%d (deleted)"
+msgstr ""
+
+#: includes/class-user-keys.php:123
+msgid "Simple MCP — access keys"
+msgstr ""
+
+#: includes/class-user-keys.php:126
+msgid "MCP access of the role"
+msgstr ""
+
+#: includes/class-user-keys.php:136
+msgid "allowed"
+msgstr ""
+
+#. translators: %s: tool groups joined with ·
+#: includes/class-user-keys.php:139
+#, php-format
+msgid "Tool groups of this user (by role): %s. Inside the groups the role's native WordPress capabilities apply."
+msgstr ""
+
+#: includes/class-user-keys.php:141
+msgid "denied"
+msgstr ""
+
+#: includes/class-user-keys.php:142
+msgid "This user's role has no MCP access."
+msgstr ""
+
+#. translators: %s: link to Settings → Simple MCP → Permissions
+#: includes/class-user-keys.php:146
+#, php-format
+msgid "Turn it on in %s."
+msgstr ""
+
+#. translators: %s: link to Settings → Simple MCP → Permissions
+#: includes/class-user-keys.php:146
+msgid "Settings → Simple MCP → Permissions"
+msgstr ""
+
+#: includes/class-user-keys.php:148
+msgid "Ask the site administrator."
+msgstr ""
+
+#: includes/class-user-keys.php:157
+msgid "New key"
+msgstr ""
+
+#. translators: %s: the key's name
+#: includes/class-user-keys.php:162
+#, php-format
+msgid "The key “%s” is shown only once. Copy it now:"
+msgstr ""
+
+#. translators: %s: the key's name
+#: includes/class-user-keys.php:162
+msgid "The key is shown only once. Copy it now:"
+msgstr ""
+
+#: includes/class-user-keys.php:164
+msgid "Connecting in Claude Code:"
+msgstr ""
+
+#: includes/class-user-keys.php:172
+msgid "Keys"
+msgstr ""
+
+#: includes/class-user-keys.php:177
+msgid "Name"
+msgstr ""
+
+#: includes/class-user-keys.php:177
+#: includes/class-user-keys.php:183
+msgid "Created"
+msgstr ""
+
+#: includes/class-user-keys.php:177
+#: includes/class-user-keys.php:184
+msgid "By"
+msgstr ""
+
+#: includes/class-user-keys.php:177
+#: includes/class-user-keys.php:193
+msgid "Last used"
+msgstr ""
+
+#: includes/class-user-keys.php:177
+msgid "Actions"
+msgstr ""
+
+#: includes/class-user-keys.php:188
+msgid "owner"
+msgstr ""
+
+#: includes/class-user-keys.php:197
+msgid "not used since 2.5.0"
+msgstr ""
+
+#: includes/class-user-keys.php:197
+msgid "not used yet"
+msgstr ""
+
+#. translators: %s: the key's name
+#: includes/class-user-keys.php:203
+#, php-format
+msgid "Revoke the key “%s”? Clients connected with it will stop working."
+msgstr ""
+
+#: includes/class-user-keys.php:213
+msgid "Revoke ALL keys of this user?"
+msgstr ""
+
+#: includes/class-user-keys.php:213
+msgid "Revoke all"
+msgstr ""
+
+#: includes/class-user-keys.php:216
+msgid "no keys"
+msgstr ""
+
+#: includes/class-user-keys.php:222
+msgid "Name of the new key"
+msgstr ""
+
+#: includes/class-user-keys.php:223
+msgid "Name, e.g. Claude Code — laptop"
+msgstr ""
+
+#: includes/class-user-keys.php:226
+msgid "Generate a key"
+msgstr ""
+
+#. translators: %d: the most keys a user may have
+#: includes/class-user-keys.php:230
+#, php-format
+msgid "A new key does not cancel the existing ones. Up to %d key, one per device or client, so that you can revoke them separately."
+msgid_plural "A new key does not cancel the existing ones. Up to %d keys, one per device or client, so that you can revoke them separately."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: the most keys a user may have
+#: includes/class-user-keys.php:234
+#, php-format
+msgid "The limit of %d key is reached: revoke one you do not need to create a new one."
+msgid_plural "The limit of %d keys is reached: revoke one you do not need to create a new one."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: the user's roles
+#: includes/class-user-keys.php:239
+#, php-format
+msgid "Only a SHA-256 hash is stored in the database. The key acts as you, with the permissions of your role (%s)."
+msgstr ""
+
+#. translators: %s: the user's roles
+#: includes/class-user-keys.php:241
+#, php-format
+msgid "Only a SHA-256 hash is stored in the database. The key acts as this user, with the permissions of their role (%s)."
+msgstr ""
+
+#. translators: %s: the endpoint address
+#: includes/class-user-keys.php:245
+#, php-format
+msgid "Endpoint: %s"
+msgstr ""
+
+#: includes/class-user-keys.php:248
+msgid "Keys exist, but the role no longer has MCP access, so authentication is refused. We suggest revoking them."
+msgstr ""
+
+#: includes/class-user-keys.php:261
+msgid "Connecting without a key, with OAuth (ChatGPT, Claude, Gemini, Codex, Claude Code)"
+msgstr ""
+
+#. translators: %s: the endpoint address
+#: includes/class-user-keys.php:265
+#, php-format
+msgid "The agent needs only the address %s. It opens the login of this site itself and asks for permission; after “Allow” the connection appears in the list above, marked “OAuth”. It acts as you, with the permissions of your role; revoke it right here."
+msgstr ""
+
+#: includes/class-user-keys.php:267
+msgid "Settings → Plugins → Browse catalog → Personal → “Add your own MCP server”; the URL is the address above, authentication is OAuth."
+msgstr ""
+
+#: includes/class-user-keys.php:268
+msgid "Claude (claude.ai, the app)"
+msgstr ""
+
+#: includes/class-user-keys.php:268
+msgid "Settings → Connectors → “Add custom connector”; only the address, no OAuth Client ID."
+msgstr ""
+
+#: includes/class-user-keys.php:269
+msgid "Connected apps → “Connect to an MCP server”; the address above."
+msgstr ""
+
+#. translators: 1: a command to add the server, 2: the command that signs in
+#: includes/class-user-keys.php:272
+#, php-format
+msgid "%1$s, then %2$s → Authenticate."
+msgstr ""
+
+#. translators: 1: a command to add the server, 2: the command that signs in
+#: includes/class-user-keys.php:275
+#, php-format
+msgid "%1$s, then %2$s."
+msgstr ""
+
+#: includes/class-user-keys.php:290
+msgid "User not found."
+msgstr ""
+
+#: includes/class-user-keys.php:293
+msgid "This user's role has no MCP access. Turn it on first in Settings → Simple MCP."
+msgstr ""
+
+#: includes/tools/class-simple-mcp-tools-abilities.php:162
+msgid "no MCP mark (meta.mcp.public or meta.public)"
+msgstr ""
+
+#: includes/tools/class-simple-mcp-tools-abilities.php:167
+msgid "the name does not turn into a tool name"
+msgstr ""
+
+#. translators: %s: another ability's name
+#: includes/tools/class-simple-mcp-tools-abilities.php:170
+#, php-format
+msgid "the same tool name as %s"
+msgstr ""
+
+#. translators: %s: the PHP version of the server
+#: simple-mcp.php:30
+#, php-format
+msgid "Simple MCP needs PHP 8.1 or newer (now %s), so the plugin was not loaded. Update the site's PHP."
+msgstr ""

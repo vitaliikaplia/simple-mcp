@@ -189,7 +189,7 @@ try {
         $smcp_hk_html = (string) ob_get_clean();
         $_GET = [];
         smcp_hk_check(smcp_hk_left($smcp_hk_m) === $smcp_hk_kept, 'opening the settings page cleans up when it is due', smcp_hk_left($smcp_hk_m));
-        smcp_hk_check(strpos($smcp_hk_html, 'Востаннє: ' . wp_date('d.m.Y H:i', Simple_MCP::last_housekeeping())) !== false, 'the «Налаштування» tab shows when it last ran');
+        smcp_hk_check(strpos($smcp_hk_html, esc_html(sprintf(__('Last run: %s.', 'simple-mcp'), wp_date('d.m.Y H:i', Simple_MCP::last_housekeeping())))) !== false, 'the «Налаштування» tab shows when it last ran');
         smcp_hk_stamp(null);
         $_GET = ['page' => 'simple-mcp', 'tab' => 'settings'];
         ob_start();

@@ -213,7 +213,7 @@ if ($phase === 'flow') {
     [$s, $h, $html] = http('GET', $authorize . '?' . http_build_query($q), null, [$cookie_h]);
     check(stripos($h['x-frame-options'] ?? '', 'deny') !== false && strpos($h['content-security-policy'] ?? '', "frame-ancestors 'none'") !== false,
         'the consent screen cannot be framed', $h);
-    check(strpos($html, 'Агент на цьому комп') !== false && strpos($html, 'Назва агента') !== false, 'the consent screen shows where the answer goes and asks for a name', strip_tags($html));
+    check(strpos($html, 'An agent on this computer') !== false && strpos($html, 'Agent name') !== false, 'the consent screen shows where the answer goes and asks for a name', strip_tags($html));
 
     [, $answer] = consent($q, 'deny');
     check(($answer['error'] ?? '') === 'access_denied' && ($answer['state'] ?? '') === 'st-1' && ($answer['iss'] ?? '') === $issuer, 'declining sends access_denied with state and iss', $answer);
@@ -261,7 +261,7 @@ if ($phase === 'flow') {
     check($s === 200, 'the new access token works', $s);
 
     // ── Consent again renews the same connection and starts a new chain of tokens ──
-    [, $answer] = consent($q, 'allow', '', 'уже підключений');
+    [, $answer] = consent($q, 'allow', '', 'already connected');
     [$s, , $raw] = post_form($token_url, ['grant_type' => 'authorization_code', 'code' => $answer['code'], 'client_id' => $pub['client_id'],
         'redirect_uri' => $q['redirect_uri'], 'code_verifier' => $verifier]);
     $tok3 = json_decode($raw, true);

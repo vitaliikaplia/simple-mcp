@@ -1,0 +1,1232 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Simple MCP 2.7.9\n"
+"Report-Msgid-Bugs-To: https://github.com/vitaliikaplia/simple-mcp/issues\n"
+"Last-Translator: Vitalii Kaplia\n"
+"Language-Team: Ukrainian\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-10T22:24:08+00:00\n"
+"PO-Revision-Date: 2026-12-11 12:00+0200\n"
+"Language: uk\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: simple-mcp\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#. Plugin Name of the plugin
+#: simple-mcp.php
+msgid "Simple MCP"
+msgstr "Simple MCP"
+
+#. Description of the plugin
+#: simple-mcp.php
+#: includes/class-simple-mcp-github-updater.php:148
+msgid "A private MCP server for WordPress: its own endpoint outside the REST API, personal keys that mirror WordPress roles and capabilities, WP-CLI for administrators (with a deny-list) and safe typed tools for content, Gutenberg blocks, ACF, media and multilingual sites."
+msgstr "Приватний MCP-сервер для WordPress: власний ендпоінт поза REST API, персональні ключі з дзеркаленням ролей і прав WordPress, WP-CLI для адмінів (deny-list) та безпечні типізовані інструменти для контенту, Gutenberg-блоків, ACF, медіа та мультимовності."
+
+#. Author of the plugin
+#: simple-mcp.php
+msgid "Vitalii Kaplia"
+msgstr "Vitalii Kaplia"
+
+#. Author URI of the plugin
+#: simple-mcp.php
+msgid "https://kaplia.pro/"
+msgstr "https://kaplia.pro/"
+
+#: includes/class-admin.php:21
+#: includes/class-admin.php:467
+msgid "Connection"
+msgstr "Підключення"
+
+#: includes/class-admin.php:22
+msgid "Permissions"
+msgstr "Права"
+
+#: includes/class-admin.php:23
+msgid "Tools"
+msgstr "Інструменти"
+
+#: includes/class-admin.php:25
+#: includes/class-admin.php:103
+#: includes/class-admin.php:603
+msgid "Settings"
+msgstr "Налаштування"
+
+#: includes/class-admin.php:26
+msgid "Log"
+msgstr "Журнал"
+
+#: includes/class-admin.php:37
+msgid "hourly"
+msgstr "щогодини"
+
+#: includes/class-admin.php:38
+msgid "twice a day"
+msgstr "двічі на добу"
+
+#: includes/class-admin.php:39
+msgid "daily"
+msgstr "щодня"
+
+#: includes/class-admin.php:40
+msgid "weekly"
+msgstr "щотижня"
+
+#. translators: %s: a tab name quoted in running text (“Permissions”)
+#: includes/class-admin.php:77
+#, php-format
+msgctxt "tab name in text"
+msgid "“%s”"
+msgstr "«%s»"
+
+#: includes/class-admin.php:111
+msgid "MCP access (content core)"
+msgstr "MCP-доступ (ядро контенту)"
+
+#: includes/class-admin.php:111
+msgid "Off: the role has no MCP access at all."
+msgstr "Вимкнено — роль взагалі не має доступу до MCP."
+
+#: includes/class-admin.php:112
+#: includes/class-user-keys.php:43
+msgid "Blocks"
+msgstr "Блоки"
+
+#: includes/class-admin.php:113
+#: includes/class-user-keys.php:44
+msgid "Multilingual"
+msgstr "Мультимовність"
+
+#: includes/class-admin.php:113
+msgid "wploc_get_translations / link / create; with WP-LOC 1.13.1 and “Plugin and theme tools”, wp-loc-get-translations / link / create instead. Off: no translation tools at all."
+msgstr "wploc_get_translations / link / create; з WP-LOC 1.13.1 і «Інструментами плагінів і теми» — замість них wp-loc-get-translations / link / create. Вимкнено — інструментів перекладів немає жодних."
+
+#: includes/class-admin.php:114
+#: includes/class-user-keys.php:45
+msgid "Content and discovery"
+msgstr "Контент і дискавері"
+
+#: includes/class-admin.php:115
+#: includes/class-admin.php:244
+#: includes/class-user-keys.php:46
+msgid "Plugin and theme tools"
+msgstr "Інструменти плагінів і теми"
+
+#: includes/class-admin.php:115
+msgid "WordPress Abilities that other plugins and the theme marked for MCP (meta.mcp.public). Each tool's permissions are checked by its own plugin, with native WordPress capabilities."
+msgstr "WordPress Abilities, які інші плагіни й тема позначили для MCP (meta.mcp.public). Права кожного інструмента перевіряє сам плагін — нативними правами WordPress."
+
+#: includes/class-admin.php:116
+msgid "Direct WP-CLI. WP-CLI does not check roles (full database access), so only for roles with manage_options."
+msgstr "Прямий WP-CLI. WP-CLI не перевіряє ролі (повний доступ до БД) — тому лише для ролей з manage_options."
+
+#: includes/class-admin.php:117
+#: includes/class-user-keys.php:48
+msgid "Server operations"
+msgstr "Серверні операції"
+
+#: includes/class-admin.php:117
+msgid "wp-config + plugin/theme install/update/delete via wp_cli. Works only together with wp_cli."
+msgstr "wp-config + plugin/theme install/update/delete через wp_cli. Діє лише разом з увімкненим wp_cli."
+
+#: includes/class-admin.php:227
+msgid "wp-config constant"
+msgstr "константа wp-config"
+
+#: includes/class-admin.php:228
+msgid "settings"
+msgstr "налаштування"
+
+#: includes/class-admin.php:229
+msgid "auto-detected"
+msgstr "автовизначення"
+
+#: includes/class-admin.php:246
+msgid "The Abilities API arrived in WordPress 6.9. This site does not have it, so the agent sees no tools of other plugins."
+msgstr "Abilities API з'явився у WordPress 6.9 — на цьому сайті його немає, тож інструментів інших плагінів агент не бачить."
+
+#. translators: 1: a plugin version (2.7.1), 2: link to the Permissions tab
+#: includes/class-admin.php:257
+#, php-format
+msgid "This site was updated from a version before %1$s, so plugin and theme tools are off for every role here: the agent sees exactly what it saw before the update. To show them, turn on the “Plugin and theme tools” row on the %2$s tab."
+msgstr "Сайт оновлено з версії до %1$s, тож інструменти плагінів і теми тут вимкнені для всіх ролей — агент бачить рівно те, що й до оновлення. Щоб їх показати, увімкни рядок «Інструменти плагінів і теми» на вкладці %2$s."
+
+#. translators: 1: <code>'meta' => ['mcp' => ['public' => true]]</code>, 2: <code>'public' => true</code>, 3: link to the Permissions tab
+#: includes/class-admin.php:264
+#, php-format
+msgid "Other plugins and the theme give the agent their tools as <strong>WordPress Abilities</strong> (<code>wp_register_ability</code>) marked %1$s (or %2$s), the same way as for the official WordPress MCP Adapter. The agent sees them if the role has “Plugin and theme tools” on the %3$s tab; the plugin itself checks the permissions of every call, Simple MCP keeps the log and the limits."
+msgstr "Інші плагіни й тема додають агенту свої інструменти як <strong>WordPress Abilities</strong> (<code>wp_register_ability</code>) з позначкою %1$s (або %2$s) — так само, як для офіційного WordPress MCP Adapter. Агент бачить їх, якщо роль має «Інструменти плагінів і теми» на вкладці %3$s; права кожного виклику перевіряє сам плагін, а журнал і ліміти — Simple MCP."
+
+#: includes/class-admin.php:268
+msgid "Agent tool"
+msgstr "Інструмент для агента"
+
+#: includes/class-admin.php:268
+msgid "What it does"
+msgstr "Що робить"
+
+#: includes/class-admin.php:268
+msgid "Kind"
+msgstr "Вид"
+
+#: includes/class-admin.php:272
+msgid "read-only"
+msgstr "лише читання"
+
+#: includes/class-admin.php:272
+msgid "changes data (may delete)"
+msgstr "змінює (може видаляти)"
+
+#: includes/class-admin.php:272
+msgid "changes data"
+msgstr "змінює"
+
+#. translators: %s: a row of the permissions matrix (Multilingual)
+#: includes/class-admin.php:282
+#, php-format
+msgid "also needs the “%s” row"
+msgstr "потрібен ще рядок «%s»"
+
+#: includes/class-admin.php:289
+msgid "No plugin or theme has marked its abilities for MCP yet."
+msgstr "Жоден плагін чи тема ще не позначили свої abilities для MCP."
+
+#. translators: %d: number of abilities
+#: includes/class-admin.php:295
+#, php-format
+msgid "Not shown to the agent: %d"
+msgstr "Не показуються агенту: %d"
+
+#. translators: 1: an agent (ChatGPT), 2: its host (chatgpt.com)
+#: includes/class-admin.php:312
+#, php-format
+msgid "%1$s (%2$s and subdomains)"
+msgstr "%1$s (%2$s і піддомени)"
+
+#: includes/class-admin.php:317
+msgid "Connecting agents with OAuth"
+msgstr "Підключення агентів через OAuth"
+
+#. translators: %s: link to the Permissions tab
+#: includes/class-admin.php:320
+#, php-format
+msgid "ChatGPT, Claude, Gemini, Codex or Claude Code connect <strong>without a key</strong>: the agent gets only the endpoint address, opens the WordPress login itself, and the person clicks “Allow”. The connection becomes a named key of that user (marked “OAuth”) and has exactly the permissions of their role (%s tab); revoke it below or in the profile. Personal keys keep working regardless of this switch."
+msgstr "ChatGPT, Claude, Gemini, Codex чи Claude Code підключаються <strong>без ключа</strong>: агенту дають лише адресу ендпоінта, він сам відкриває вхід WordPress, людина тисне «Дозволити». Підключення стає іменованим ключем цього користувача (з позначкою «OAuth») і діє рівно з правами його ролі (вкладка %s); відкликається нижче або в профілі. Персональні ключі працюють як і раніше, незалежно від цього перемикача."
+
+#: includes/class-admin.php:328
+msgid "allow agents to connect with OAuth"
+msgstr "дозволити підключення агентів через OAuth"
+
+#: includes/class-admin.php:329
+msgid "Off: the OAuth addresses answer like ordinary missing pages, and OAuth tokens already issued stop working (connections and keys stay)."
+msgstr "Вимкнено — адреси OAuth відповідають як звичайні неіснуючі сторінки, а вже видані OAuth-токени перестають діяти (підключення й ключі лишаються)."
+
+#. translators: 1: the endpoint address, 2 and 3: OAuth metadata addresses
+#: includes/class-admin.php:333
+#, php-format
+msgid "Address for the agent: %1$s · metadata: %2$s, %3$s"
+msgstr "Адреса для агента: %1$s · метадані: %2$s, %3$s"
+
+#: includes/class-admin.php:341
+msgid "WP-CLI for OAuth"
+msgstr "WP-CLI для OAuth"
+
+#: includes/class-admin.php:342
+msgid "OAuth connections get <code>wp_cli</code> (and server operations) if the user's role allows them"
+msgstr "OAuth-підключення отримують <code>wp_cli</code> (і серверні операції), якщо їх дозволяє роль користувача"
+
+#. translators: %s: link to the Permissions tab
+#: includes/class-admin.php:345
+#, php-format
+msgid "WP-CLI follows the role (only roles with <code>manage_options</code>, %s tab). Untick it so that no OAuth connection has WP-CLI; keys are not affected."
+msgstr "WP-CLI підпорядковується ролі (лише ролі з <code>manage_options</code>, вкладка %s). Зніміть, щоб жодне OAuth-підключення не мало WP-CLI — ключі це не зачіпає."
+
+#: includes/class-admin.php:348
+msgid "Redirect addresses"
+msgstr "Адреси повернення"
+
+#: includes/class-admin.php:349
+msgid "allow any address (not only known agents)"
+msgstr "дозволити будь-які адреси (не лише відомих агентів)"
+
+#. translators: %s: list of known agents with their hosts
+#: includes/class-admin.php:352
+#, php-format
+msgid "By default the consent code goes only to known agents: %s, and to apps on the person's computer (loopback <code>http://127.0.0.1:port</code> for Codex and Claude Code; custom schemes such as <code>cursor://</code>). Any address is for other clients; the consent screen shows the person where the answer goes."
+msgstr "Типово код згоди віддається лише відомим агентам: %s, а також застосункам на комп'ютері людини (loopback <code>http://127.0.0.1:порт</code> — Codex, Claude Code; власні схеми на кшталт <code>cursor://</code>). Будь-які адреси — для інших клієнтів; на екрані згоди людина бачить, куди піде відповідь."
+
+#: includes/class-admin.php:355
+#: includes/class-admin.php:589
+#: includes/class-admin.php:709
+msgid "Save"
+msgstr "Зберегти"
+
+#: includes/class-admin.php:358
+msgid "Connected agents"
+msgstr "Підключені агенти"
+
+#: includes/class-admin.php:360
+msgid "No agent is connected yet."
+msgstr "Жодного агента ще не підключено."
+
+#: includes/class-admin.php:363
+msgid "Agent"
+msgstr "Агент"
+
+#: includes/class-admin.php:363
+#: includes/class-admin.php:755
+msgid "User"
+msgstr "Користувач"
+
+#: includes/class-admin.php:363
+msgid "Answers to"
+msgstr "Куди відповідає"
+
+#: includes/class-admin.php:363
+msgid "Connected"
+msgstr "Підключено"
+
+#: includes/class-admin.php:363
+msgid "Last call"
+msgstr "Останній виклик"
+
+#: includes/class-admin.php:381
+msgid "not yet"
+msgstr "ще ні"
+
+#. translators: %s: name of an agent connection
+#: includes/class-admin.php:385
+#, php-format
+msgid "Revoke the connection “%s”? The agent loses access at once."
+msgstr "Відкликати підключення «%s»? Агент одразу втратить доступ."
+
+#: includes/class-admin.php:386
+#: includes/class-user-keys.php:204
+msgid "Revoke"
+msgstr "Відкликати"
+
+#. translators: %s: link to the Log tab
+#: includes/class-admin.php:394
+#, php-format
+msgid "If a cloud agent says “Couldn't reach” or gets 429 while the %s tab has no refusal row, check the hosting protection: blocking the User-Agent <code>Claude-User</code> / <code>ClaudeBot</code> (403) and the JS/Captcha check of “suspicious IPs” (429) must be off for this site."
+msgstr "Якщо хмарний агент пише «Couldn't reach» чи бачить 429, а на вкладці %s немає рядка відмови — перевірте захист хостингу: блокування User-Agent <code>Claude-User</code> / <code>ClaudeBot</code> (403) і перевірку «підозрілих IP» через JS/Captcha (429) треба вимкнути для цього сайту."
+
+#: includes/class-admin.php:422
+msgid "Saved."
+msgstr "Збережено."
+
+#: includes/class-admin.php:425
+msgid "Connection revoked: the agent no longer has access."
+msgstr "Підключення відкликано — агент більше не має доступу."
+
+#. translators: %s: the rejected settings (wp, php (CLI))
+#: includes/class-admin.php:430
+#, php-format
+msgid "An invalid path was not saved: %s. It needs an absolute path to a file named php/php8.x (CLI PHP) or wp/wp-cli.phar (WP-CLI) that exists and runs as the web server user; the previous value stays."
+msgstr "Не збережено невалідний шлях: %s. Потрібен абсолютний шлях до файлу з іменем php/php8.x (CLI-php) або wp/wp-cli.phar (WP-CLI), який існує й запускається від імені веб-сервера — попереднє значення лишилось."
+
+#: includes/class-admin.php:434
+msgid "Simple MCP sections"
+msgstr "Розділи Simple MCP"
+
+#: includes/class-admin.php:470
+msgid "Endpoint"
+msgstr "Ендпоінт"
+
+#: includes/class-admin.php:473
+msgid "The HTTPS check is off with the <code>SIMPLE_MCP_ALLOW_INSECURE</code> constant: keys may travel in plain text. For local development only, never in production."
+msgstr "Перевірку HTTPS вимкнено константою <code>SIMPLE_MCP_ALLOW_INSECURE</code> — ключі можуть передаватися відкритим текстом. Лише для локальної розробки, ніколи на продакшені."
+
+#: includes/class-admin.php:475
+msgid "This request did not come over HTTPS, so the endpoint will refuse such requests (HTTPS required). Behind a TLS proxy (Cloudflare, a load balancer) add its addresses to the <code>SIMPLE_MCP_TRUSTED_PROXIES</code> constant (then <code>X-Forwarded-Proto</code> counts); <code>SIMPLE_MCP_ALLOW_INSECURE</code> is for local development only."
+msgstr "Цей запит прийшов не по HTTPS — ендпоінт відповідатиме «Потрібен HTTPS». За TLS-проксі (Cloudflare, балансувальник) додай його адреси в константу <code>SIMPLE_MCP_TRUSTED_PROXIES</code> (тоді враховується <code>X-Forwarded-Proto</code>); <code>SIMPLE_MCP_ALLOW_INSECURE</code> — лише для локалки."
+
+#. translators: 1: link to the Settings tab, 2: link to the OAuth tab
+#: includes/class-admin.php:479
+#, php-format
+msgid "Transport: Streamable HTTP, POST only (GET → 405, no SSE). Connection check: JSON-RPC <code>ping</code>. The path is changed on the %1$s tab, connecting without a key on the %2$s tab."
+msgstr "Транспорт — Streamable HTTP, лише POST (GET → 405, без SSE). Перевірка зв'язку — JSON-RPC <code>ping</code>. Шлях змінюється на вкладці %1$s, підключення без ключа — на вкладці %2$s."
+
+#: includes/class-admin.php:483
+msgid "Access key"
+msgstr "Ключ доступу"
+
+#: includes/class-admin.php:486
+msgid "Access keys are personal."
+msgstr "Ключі доступу — персональні."
+
+#. translators: %d: the most keys a user may have
+#: includes/class-admin.php:489
+#, php-format
+msgid "A key to manage WordPress over MCP belongs to one user and their role. Keys are generated in the profile settings: up to %d named key per user (one per device or client), each revoked separately."
+msgid_plural "A key to manage WordPress over MCP belongs to one user and their role. Keys are generated in the profile settings: up to %d named keys per user (one per device or client), each revoked separately."
+msgstr[0] "Ключ керування WordPress по MCP прив'язаний до конкретного користувача і його ролі. Ключі генеруються в налаштуваннях профілю: до %d іменованого ключа на користувача (окремий для кожного пристрою чи клієнта), кожен відкликається окремо."
+msgstr[1] "Ключ керування WordPress по MCP прив'язаний до конкретного користувача і його ролі. Ключі генеруються в налаштуваннях профілю: до %d іменованих ключів на користувача (окремий для кожного пристрою чи клієнта), кожен відкликається окремо."
+msgstr[2] "Ключ керування WordPress по MCP прив'язаний до конкретного користувача і його ролі. Ключі генеруються в налаштуваннях профілю: до %d іменованих ключів на користувача (окремий для кожного пристрою чи клієнта), кожен відкликається окремо."
+
+#: includes/class-admin.php:493
+msgid "My profile → MCP key"
+msgstr "Мій профіль → MCP-ключ"
+
+#: includes/class-admin.php:494
+msgid "Users (other people's keys)"
+msgstr "Користувачі (ключі інших)"
+
+#. translators: 1: link to the Log tab, 2: link to the Permissions tab
+#: includes/class-admin.php:498
+#, php-format
+msgid "An administrator can generate or revoke any user's key on that user's edit screen: the key records who created it, and generating and revoking are written to the %1$s tab. What a key can do is set by the user's role and the %2$s tab."
+msgstr "Адміністратор може згенерувати чи відкликати ключ будь-якого користувача на екрані редагування цього користувача — у ключі зберігається, хто його створив, а генерація й відкликання пишуться на вкладку %1$s. Що може ключ — визначає роль користувача і вкладка %2$s."
+
+#: includes/class-admin.php:517
+msgid "Role permissions"
+msgstr "Права ролей"
+
+#: includes/class-admin.php:519
+msgid "Each personal key works within its user's role: the tool groups allowed here decide what shows in <code>tools/list</code>, and inside, every call also checks <strong>native WordPress capabilities</strong> (an author cannot edit someone else's post, publishing needs <code>publish_posts</code>, options need <code>manage_options</code>, and so on). <code>wp_cli</code> and server operations are available only to roles with <code>manage_options</code>: WP-CLI does not check roles, so for others it would be privilege escalation."
+msgstr "Кожен персональний ключ діє в межах ролі свого користувача: дозволені тут групи інструментів визначають, що видно в <code>tools/list</code>, а всередині кожен виклик додатково перевіряє <strong>нативні WordPress-права</strong> (автор не відредагує чужий пост, публікація вимагає <code>publish_posts</code>, опції — <code>manage_options</code> тощо). <code>wp_cli</code> і серверні операції доступні лише ролям з <code>manage_options</code> — WP-CLI не перевіряє ролі, тож для інших це була б ескалація привілеїв."
+
+#. translators: %s: the multilingual plugin (WP-LOC, WPML)
+#: includes/class-admin.php:523
+#, php-format
+msgid "Multilingual: %s"
+msgstr "Мультимовність: %s"
+
+#: includes/class-admin.php:525
+msgid "No multilingual plugin found: the group is hidden for everyone"
+msgstr "Мультимовність не виявлена — група прихована для всіх"
+
+#: includes/class-admin.php:531
+msgid "Permission"
+msgstr "Дозвіл"
+
+#. translators: %s: link to the Tools tab
+#: includes/class-admin.php:549
+#, php-format
+msgid "Which ones: see the %s tab."
+msgstr "Які саме — на вкладці %s."
+
+#: includes/class-admin.php:559
+msgid "Unavailable: the role lacks manage_options (protection against privilege escalation)"
+msgstr "Недоступно: роль не має manage_options (захист від ескалації привілеїв)"
+
+#: includes/class-admin.php:563
+msgid "No active multilingual plugin (WP-LOC / WPML)"
+msgstr "Немає активної системи багатомовності (WP-LOC / WPML)"
+
+#: includes/class-admin.php:567
+msgid "The Abilities API arrived in WordPress 6.9. This site does not have it."
+msgstr "Abilities API з'явився у WordPress 6.9 — на цьому сайті його немає"
+
+#: includes/class-admin.php:571
+msgid "Locked: DISALLOW_FILE_MODS is set in wp-config"
+msgstr "Заблоковано: у wp-config задано DISALLOW_FILE_MODS"
+
+#: includes/class-admin.php:588
+msgid "Custom roles appear automatically. A new role has no MCP access by default: turn it on deliberately. If a user has several roles, their permissions are the union of those roles' permissions."
+msgstr "Кастомні ролі підтягуються автоматично. Нова роль за замовчуванням без MCP-доступу — увімкни свідомо. Якщо в користувача кілька ролей, його дозволи = об'єднання дозволів цих ролей."
+
+#: includes/class-admin.php:606
+msgid "Enabled"
+msgstr "Увімкнено"
+
+#: includes/class-admin.php:607
+msgid "the MCP server is active"
+msgstr "сервер MCP активний"
+
+#: includes/class-admin.php:610
+msgid "Endpoint path"
+msgstr "Шлях ендпоінта"
+
+#: includes/class-admin.php:612
+msgid "The part of the URL after the domain. Default: <code>simple-mcp</code>."
+msgstr "Частина URL після домену. За замовчуванням <code>simple-mcp</code>."
+
+#: includes/class-admin.php:617
+msgid "One command prefix per line. A command that starts with one is blocked. Applies to <code>wp_cli</code> (all keys, administrators' included)."
+msgstr "По одному префіксу команди на рядок. Блокується, якщо команда починається з цього. Стосується <code>wp_cli</code> (усіх ключів, включно з адмінськими)."
+
+#: includes/class-admin.php:622
+msgid "Empty = any IP. Exact IPv4/IPv6 addresses (in any notation, compared normalized) or CIDR of both versions (e.g. <code>203.0.113.0/24</code>, <code>2001:db8::/32</code>). The client IP is <code>REMOTE_ADDR</code>, or the one from <code>X-Forwarded-For</code> only when the request came from a trusted proxy."
+msgstr "Порожньо = будь-який IP. Точні IPv4/IPv6 (у будь-якому записі, порівнюються нормалізовано) або CIDR обох версій (напр. <code>203.0.113.0/24</code>, <code>2001:db8::/32</code>). IP клієнта — <code>REMOTE_ADDR</code>, або з <code>X-Forwarded-For</code>, лише якщо запит прийшов від довіреного проксі."
+
+#: includes/class-admin.php:625
+msgid "Trusted proxies"
+msgstr "Довірені проксі"
+
+#: includes/class-admin.php:630
+msgid "not set: <code>X-Forwarded-For</code> / <code>X-Forwarded-Proto</code> are ignored"
+msgstr "не задано — <code>X-Forwarded-For</code> / <code>X-Forwarded-Proto</code> ігноруються"
+
+#. translators: %s: an example line for wp-config.php
+#: includes/class-admin.php:634
+#, php-format
+msgid "View only: set in wp-config, e.g. %s From these addresses (IP or CIDR) <code>X-Forwarded-For</code> (the rightmost untrusted address) and <code>X-Forwarded-Proto</code> are taken into account."
+msgstr "Лише перегляд: задається в wp-config, напр. %s Від цих адрес (IP або CIDR) враховуються <code>X-Forwarded-For</code> (крайня права недовірена адреса) і <code>X-Forwarded-Proto</code>."
+
+#. translators: 1: client IP, 2: REMOTE_ADDR, 3: yes or no
+#: includes/class-admin.php:638
+#, php-format
+msgid "This request: client IP %1$s (REMOTE_ADDR %2$s), HTTPS: %3$s."
+msgstr "Цей запит: IP клієнта %1$s (REMOTE_ADDR %2$s), HTTPS: %3$s."
+
+#: includes/class-admin.php:641
+msgid "yes"
+msgstr "так"
+
+#: includes/class-admin.php:641
+msgid "no"
+msgstr "ні"
+
+#: includes/class-admin.php:645
+msgid "Rate limit"
+msgstr "Ліміт запитів"
+
+#: includes/class-admin.php:646
+msgid "/ min per user"
+msgstr "/ хв на користувача"
+
+#: includes/class-admin.php:646
+msgid "(0 = no limit)"
+msgstr "(0 = без ліміту)"
+
+#. translators: 1: messages in a batch, 2: failed attempts, 3: minutes
+#: includes/class-admin.php:649
+#, php-format
+msgid "Every HTTP request; in a JSON-RPC batch (protocol 2025-03-26, up to %1$d messages) also every tools/call. After %2$d failed authentication attempts within %3$d min an IP gets 429 until the window ends."
+msgstr "Кожен HTTP-запит; у JSON-RPC-батчі (протокол 2025-03-26, до %1$d повідомлень) — ще й кожен tools/call. Після %2$d невдалих спроб автентифікації за %3$d хв IP отримує 429 до кінця вікна."
+
+#: includes/class-admin.php:653
+msgid "Keep the log"
+msgstr "Зберігати журнал"
+
+#: includes/class-admin.php:654
+msgid "days"
+msgstr "днів"
+
+#: includes/class-admin.php:654
+msgid "(0 = never delete)"
+msgstr "(0 = не видаляти)"
+
+#: includes/class-admin.php:655
+msgid "Older entries are deleted by the automatic cleanup (below) while it is on."
+msgstr "Старіші записи видаляє автоматичне прибирання (нижче), поки воно ввімкнене."
+
+#: includes/class-admin.php:658
+msgid "Automatic cleanup"
+msgstr "Автоматичне прибирання"
+
+#: includes/class-admin.php:659
+msgid "on"
+msgstr "увімкнено"
+
+#: includes/class-admin.php:660
+msgid "How often to clean up"
+msgstr "Як часто прибирати"
+
+#. translators: %s: link to the Log tab
+#: includes/class-admin.php:667
+#, php-format
+msgid "Deletes log entries older than “Keep the log”, expired OAuth codes and tokens, connections of revoked keys, OAuth clients without connections older than 30 days, and abandoned chunked uploads. Run by the WP-Cron event <code>simple_mcp_prune</code>, and where WP-Cron is off (<code>DISABLE_WP_CRON</code>) by the plugin itself after agent requests and when this page is opened, no more often than the chosen interval. Off: none of this is cleaned up by itself; the log can be cleared by hand on the %s tab."
+msgstr "Видаляє записи журналу, старіші за «Зберігати журнал», прострочені коди й токени OAuth, підключення відкликаних ключів, клієнтів OAuth без підключень, старших за 30 днів, і покинуті частинкові завантаження. Запускається подією WP-Cron <code>simple_mcp_prune</code>, а якщо WP-Cron вимкнено (<code>DISABLE_WP_CRON</code>), — самим плагіном після запитів агентів і при відкритті цієї сторінки, не частіше за обраний інтервал. Вимкнене — нічого з цього не чиститься само; журнал можна очистити вручну на вкладці %s."
+
+#. translators: %s: date and time, or "never"
+#: includes/class-admin.php:671
+#, php-format
+msgid "Last run: %s."
+msgstr "Востаннє: %s."
+
+#. translators: %s: date and time, or "never"
+#: includes/class-admin.php:671
+msgid "never"
+msgstr "ще не було"
+
+#: includes/class-admin.php:675
+msgid "Path to wp"
+msgstr "Шлях до wp"
+
+#: includes/class-admin.php:675
+msgid "auto (e.g. /opt/homebrew/bin/wp)"
+msgstr "авто (напр. /opt/homebrew/bin/wp)"
+
+#: includes/class-admin.php:675
+msgid "Empty = auto-detect. Fill it in if wp is not in the web server's PATH."
+msgstr "Порожньо = автовизначення. Заповни, якщо wp не в PATH веб-сервера."
+
+#: includes/class-admin.php:676
+msgid "Path to php (CLI)"
+msgstr "Шлях до php (CLI)"
+
+#: includes/class-admin.php:676
+msgid "auto (e.g. /opt/homebrew/bin/php)"
+msgstr "авто (напр. /opt/homebrew/bin/php)"
+
+#: includes/class-admin.php:676
+msgid "CLI PHP for wp-cli. Empty = auto-detect (php of the same major.minor version as the site)."
+msgstr "CLI-php для wp-cli. Порожньо = автовизначення (php тієї ж версії major.minor, що й сайт)."
+
+#. translators: %s: a constant name (SIMPLE_MCP_WP_BIN)
+#: includes/class-admin.php:686
+#, php-format
+msgid "Set by the %s constant in wp-config: it takes priority and cannot be changed here."
+msgstr "Задано константою %s у wp-config — має пріоритет, тут не змінюється."
+
+#. translators: 1: a hint sentence, 2: file names (wp/wp-cli.phar), 3: a constant name
+#: includes/class-admin.php:690
+#, php-format
+msgid "%1$s A path from the settings is accepted only if it is absolute and leads to a %2$s file that exists and runs (under open_basedir it is checked with a test run); the %3$s constant in wp-config takes priority."
+msgstr "%1$s Шлях з налаштувань приймається лише абсолютний, до файлу %2$s, який існує й запускається (під open_basedir перевіряється пробним запуском); константа %3$s у wp-config має пріоритет."
+
+#. translators: 1: a path, 2: where it comes from (settings, auto-detected), with the PHP version
+#: includes/class-admin.php:696
+#, php-format
+msgid "Now: %1$s (%2$s)"
+msgstr "Зараз: %1$s (%2$s)"
+
+#. translators: 1: the site's PHP version (8.3), 2: the version found, in brackets, or nothing
+#: includes/class-admin.php:701
+#, php-format
+msgid "Warning: CLI PHP %1$s (the site's version) was not found, so wp-cli will run with another version%2$s, and theme or composer platform checks may fail. Set the path by hand or the <code>SIMPLE_MCP_PHP_BIN</code> constant."
+msgstr "Увага: CLI-php версії %1$s (як у сайту) не знайдено — wp-cli запускатиметься іншою версією%2$s, і перевірки платформи теми/composer можуть падати. Вкажи шлях вручну або константу <code>SIMPLE_MCP_PHP_BIN</code>."
+
+#: includes/class-admin.php:727
+msgid "Recent calls"
+msgstr "Останні виклики"
+
+#: includes/class-admin.php:730
+msgid "Log cleared."
+msgstr "Журнал очищено."
+
+#: includes/class-admin.php:737
+msgid "From"
+msgstr "Від"
+
+#: includes/class-admin.php:739
+msgid "To"
+msgstr "До"
+
+#: includes/class-admin.php:741
+msgid "Filter"
+msgstr "Фільтрувати"
+
+#: includes/class-admin.php:743
+msgid "Reset"
+msgstr "Скинути"
+
+#: includes/class-admin.php:747
+msgid "Clear the whole call log? This cannot be undone."
+msgstr "Очистити весь журнал викликів? Дію не можна скасувати."
+
+#: includes/class-admin.php:750
+msgid "Clear log"
+msgstr "Очистити лог"
+
+#: includes/class-admin.php:755
+msgid "Time"
+msgstr "Час"
+
+#: includes/class-admin.php:755
+msgid "Tool"
+msgstr "Інструмент"
+
+#: includes/class-admin.php:755
+msgid "Status"
+msgstr "Статус"
+
+#: includes/class-admin.php:755
+msgid "Duration"
+msgstr "Тривалість"
+
+#: includes/class-admin.php:755
+msgid "Arguments / details"
+msgstr "Аргументи / деталі"
+
+#: includes/class-admin.php:758
+msgid "No calls in the chosen period."
+msgstr "За обраний період викликів немає."
+
+#: includes/class-admin.php:758
+msgid "No calls yet."
+msgstr "Викликів ще не було."
+
+#: includes/class-admin.php:770
+msgid "the user no longer exists"
+msgstr "користувача більше немає"
+
+#: includes/class-admin.php:775
+msgid "key id"
+msgstr "id ключа"
+
+#. translators: %s: a duration in milliseconds
+#: includes/class-admin.php:783
+#, php-format
+msgid "%s ms"
+msgstr "%s мс"
+
+#. translators: 1: first row, 2: last row, 3: all rows
+#: includes/class-admin.php:798
+#, php-format
+msgid "%1$d–%2$d of %3$d"
+msgstr "%1$d–%2$d з %3$d"
+
+#: includes/class-auth.php:277
+msgid "Key from before 2.5.0 (legacy)"
+msgstr "Ключ до 2.5.0 (легасі)"
+
+#: includes/class-auth.php:298
+msgid "Invalid user."
+msgstr "Невірний користувач."
+
+#. translators: %d: the most keys a user may have
+#: includes/class-auth.php:301
+#, php-format
+msgid "The user already has %d key: revoke one you do not need to create a new one."
+msgid_plural "The user already has %d keys: revoke one you do not need to create a new one."
+msgstr[0] "У користувача вже %d ключ — відклич непотрібний, щоб створити новий."
+msgstr[1] "У користувача вже %d ключі — відклич непотрібний, щоб створити новий."
+msgstr[2] "У користувача вже %d ключів — відклич непотрібний, щоб створити новий."
+
+#. translators: %s: date and time
+#: includes/class-auth.php:307
+#, php-format
+msgid "Key of %s"
+msgstr "Ключ від %s"
+
+#: includes/class-auth.php:330
+msgid "The key could not be saved."
+msgstr "Не вдалося зберегти ключ."
+
+#: includes/class-oauth-server.php:74
+msgid "HTTPS required"
+msgstr "Потрібен HTTPS"
+
+#: includes/class-oauth-server.php:74
+msgid "Agents can connect only over HTTPS."
+msgstr "Підключення агентів працює лише через HTTPS."
+
+#: includes/class-oauth-server.php:87
+msgid "Error"
+msgstr "Помилка"
+
+#: includes/class-oauth-server.php:87
+msgid "The request could not be processed. Please try again."
+msgstr "Не вдалося обробити запит. Спробуйте ще раз."
+
+#: includes/class-oauth-server.php:378
+msgid "Method not supported"
+msgstr "Метод не підтримується"
+
+#: includes/class-oauth-server.php:378
+msgid "This address accepts only GET and POST."
+msgstr "Ця адреса приймає лише GET і POST."
+
+#: includes/class-oauth-server.php:384
+msgid "Agent not recognized"
+msgstr "Агента не впізнано"
+
+#: includes/class-oauth-server.php:384
+msgid "This agent is not registered on the site. Start connecting again in the agent."
+msgstr "Цей агент не зареєстрований на сайті. Почніть підключення в агенті заново."
+
+#. translators: %s: link "Open it again"
+#: includes/class-oauth-server.php:406
+msgid "Page expired"
+msgstr "Сторінка застаріла"
+
+#. translators: %s: link "Open it again"
+#: includes/class-oauth-server.php:406
+#, php-format
+msgid "The consent form has expired. %s."
+msgstr "Форма згоди застаріла. %s."
+
+#: includes/class-oauth-server.php:407
+msgid "Open it again"
+msgstr "Відкрити її знову"
+
+#: includes/class-oauth-server.php:519
+msgid "This agent is not registered on the site (or its registration was cleaned up long ago). Start connecting again in the agent."
+msgstr "Цей агент не зареєстрований на сайті (або реєстрацію давно прибрано). Почніть підключення в агенті заново."
+
+#: includes/class-oauth-server.php:520
+msgid "The agent asked to send the answer to an address it did not register. No answer was sent."
+msgstr "Агент попросив повернути відповідь на адресу, яку не реєстрував. Відповідь не надіслано."
+
+#. translators: %s: where the agent wants the answer (a host)
+#: includes/class-oauth-server.php:522
+#, php-format
+msgid "The site allows connecting only known AI agents (ChatGPT, Claude, Gemini, apps on your computer), and this agent sends the answer to “%s”. The site administrator can allow any address in the Simple MCP settings."
+msgstr "Сайт дозволяє підключати лише відомих ШІ-агентів (ChatGPT, Claude, Gemini, застосунки на вашому комп'ютері), а цей агент повертає відповідь на «%s». Адміністратор сайту може дозволити будь-які адреси в налаштуваннях Simple MCP."
+
+#: includes/class-oauth-server.php:525
+msgid "Connection not possible"
+msgstr "Підключення неможливе"
+
+#. translators: %s: the agent's name
+#: includes/class-oauth-server.php:536
+#, php-format
+msgid "Done: returning to “%s”"
+msgstr "Готово — повертаємося до «%s»"
+
+#. translators: %s: the agent's name
+#: includes/class-oauth-server.php:536
+#, php-format
+msgid "Returning to “%s”"
+msgstr "Повертаємося до «%s»"
+
+#: includes/class-oauth-server.php:537
+msgid "The connection is allowed. If the agent did not open by itself, click “Continue”."
+msgstr "Підключення дозволено. Якщо агент не відкрився сам, натисніть «Продовжити»."
+
+#: includes/class-oauth-server.php:537
+msgid "The connection was not allowed."
+msgstr "Підключення не дозволено."
+
+#: includes/class-oauth-server.php:538
+msgid "Continue"
+msgstr "Продовжити"
+
+#: includes/class-oauth-server.php:539
+msgid "Connection allowed"
+msgstr "Підключення дозволено"
+
+#: includes/class-oauth-server.php:539
+msgid "Connection cancelled"
+msgstr "Підключення скасовано"
+
+#: includes/class-oauth-server.php:558
+msgid "MCP client"
+msgstr "MCP-клієнт"
+
+#. translators: 1: the agent's name, 2: the site's name
+#: includes/class-oauth-server.php:578
+#, php-format
+msgid "Connect “%1$s” to the site “%2$s”?"
+msgstr "Підключити «%1$s» до сайту «%2$s»?"
+
+#. translators: %s: where the answer goes (a host)
+#: includes/class-oauth-server.php:582
+#, php-format
+msgid "Unknown agent · the answer goes to “%s”"
+msgstr "Невідомий агент · відповідь піде на «%s»"
+
+#: includes/class-oauth-server.php:585
+msgid "Your role on this site has no MCP access, so the agent cannot be connected. Ask the site administrator."
+msgstr "Ваша роль на цьому сайті не має доступу до MCP, тож агента підключити не можна. Зверніться до адміністратора сайту."
+
+#: includes/class-oauth-server.php:587
+msgid "The agent will act <strong>as you</strong>, with the permissions of your role:"
+msgstr "Агент діятиме <strong>від вашого імені</strong> з правами вашої ролі:"
+
+#. translators: %s: a user login, with roles in brackets
+#: includes/class-oauth-server.php:589
+#, php-format
+msgid "user %s"
+msgstr "користувач %s"
+
+#. translators: %s: tool groups joined with ·
+#: includes/class-oauth-server.php:591
+#, php-format
+msgid "tools: %s"
+msgstr "інструменти: %s"
+
+#: includes/class-oauth-server.php:592
+msgid "including WP-CLI: full access to the site and its database"
+msgstr "включно з WP-CLI — повний доступ до сайту й бази даних"
+
+#: includes/class-oauth-server.php:593
+msgid "every call is logged; you can revoke the connection at any time in your profile (Simple MCP — access keys)"
+msgstr "кожен виклик пишеться в журнал; відкликати підключення можна будь-коли в профілі (Simple MCP — ключі доступу)"
+
+#. translators: %s: where the answer goes (a host or an address)
+#: includes/class-oauth-server.php:595
+#, php-format
+msgid "The answer goes to: %s. The agent's name is only what it says about itself; trust the address."
+msgstr "Відповідь піде на: %s. Назва агента — лише те, що він сам про себе заявив; довіряйте адресі."
+
+#. translators: %s: a user login, with the email in brackets
+#: includes/class-oauth-server.php:598
+#, php-format
+msgid "You are signed in as %s."
+msgstr "Ви увійшли як %s."
+
+#: includes/class-oauth-server.php:599
+msgid "Not you?"
+msgstr "Не ви?"
+
+#. translators: %s: the connection's name
+#: includes/class-oauth-server.php:607
+#, php-format
+msgid "This agent is already connected as “%s”: the connection will be renewed, no new key appears."
+msgstr "Цей агент уже підключений як «%s» — підключення буде поновлено, нового ключа не з'явиться."
+
+#. translators: %d: the most keys a user may have
+#: includes/class-oauth-server.php:610
+#, php-format
+msgid "You already have %d key or connection: revoke one you do not need in your profile to connect a new agent."
+msgid_plural "You already have %d keys and connections: revoke one you do not need in your profile to connect a new agent."
+msgstr[0] "У вас уже %d ключ чи підключення — відкличте непотрібне в профілі, щоб підключити нового агента."
+msgstr[1] "У вас уже %d ключі й підключення — відкличте непотрібне в профілі, щоб підключити нового агента."
+msgstr[2] "У вас уже %d ключів і підключень — відкличте непотрібне в профілі, щоб підключити нового агента."
+
+#: includes/class-oauth-server.php:613
+msgid "Agent name"
+msgstr "Назва агента"
+
+#: includes/class-oauth-server.php:617
+msgid "Allow"
+msgstr "Дозволити"
+
+#: includes/class-oauth-server.php:618
+msgid "Cancel"
+msgstr "Скасувати"
+
+#: includes/class-oauth-server.php:620
+msgid "Connect an agent"
+msgstr "Підключення агента"
+
+#. translators: 1: the site's name, 2: the agent's name
+#: includes/class-oauth-server.php:633
+#, php-format
+msgid "[%1$s] AI agent “%2$s” connected"
+msgstr "[%1$s] Підключено ШІ-агента «%2$s»"
+
+#. translators: %s: the person's name
+#: includes/class-oauth-server.php:636
+#, php-format
+msgid "Hello, %s!"
+msgstr "Вітаємо, %s!"
+
+#. translators: 1: a user login, 2: the site's address, 3: the agent's name
+#: includes/class-oauth-server.php:639
+#, php-format
+msgid "The AI agent “%3$s” was connected with OAuth to your account “%1$s” on %2$s."
+msgstr "До вашого облікового запису «%1$s» на сайті %2$s через OAuth підключено ШІ-агента «%3$s»."
+
+#. translators: %s: a host
+#: includes/class-oauth-server.php:641
+#, php-format
+msgid "The agent receives answers at: %s"
+msgstr "Агент повертає відповіді на: %s"
+
+#. translators: %s: date and time
+#: includes/class-oauth-server.php:643
+#, php-format
+msgid "When: %s"
+msgstr "Коли: %s"
+
+#: includes/class-oauth-server.php:645
+msgid "The agent acts as you, with the permissions of your role, and every call it makes is written to the Simple MCP log."
+msgstr "Агент діє від вашого імені з правами вашої ролі, і кожен його виклик пишеться в журнал Simple MCP."
+
+#: includes/class-oauth-server.php:647
+msgid "If this was not you, revoke the connection in your profile (the “Simple MCP — access keys” section):"
+msgstr "Якщо це були не ви — відкличте підключення в профілі (розділ «Simple MCP — ключі доступу»):"
+
+#: includes/class-oauth.php:249
+msgid "An agent on this computer"
+msgstr "Агент на цьому комп'ютері"
+
+#: includes/class-oauth.php:261
+msgid "An app on this computer"
+msgstr "Застосунок на цьому комп'ютері"
+
+#: includes/class-simple-mcp-github-updater.php:152
+msgid "All releases on GitHub"
+msgstr "Усі релізи на GitHub"
+
+#: includes/class-simple-mcp-github-updater.php:154
+msgid "Could not get the release data from GitHub. Please try later."
+msgstr "Не вдалося отримати дані релізу з GitHub — спробуйте пізніше."
+
+#. translators: 1: a branch name, 2: link to the branch's CHANGELOG.md
+#: includes/class-simple-mcp-github-updater.php:158
+#, php-format
+msgid "Dev channel (branch %1$s): the package is the branch zip without a checksum. The changes are in %2$s."
+msgstr "Dev-канал (гілка %1$s): пакет — zip гілки без контрольної суми. Список змін — у %2$s."
+
+#: includes/class-simple-mcp-github-updater.php:160
+msgid "the branch CHANGELOG.md"
+msgstr "CHANGELOG.md гілки"
+
+#: includes/class-simple-mcp-github-updater.php:163
+msgid "No release notes were added."
+msgstr "Опис змін до релізу не додано."
+
+#: includes/class-simple-mcp-github-updater.php:185
+msgid "Simple MCP: the update package is not the simple-mcp.zip asset of a GitHub release, so the update was cancelled. Check for updates again."
+msgstr "Simple MCP: пакет оновлення не є asset-ом simple-mcp.zip GitHub-релізу — оновлення скасовано. Перевірте оновлення ще раз."
+
+#. translators: 1: a file name (simple-mcp.zip.sha256), 2: the error
+#: includes/class-simple-mcp-github-updater.php:191
+#, php-format
+msgid "Simple MCP: could not download the release's %1$s (%2$s), so the update was cancelled."
+msgstr "Simple MCP: не вдалося завантажити %1$s релізу (%2$s) — оновлення скасовано."
+
+#. translators: %s: a file name (simple-mcp.zip.sha256)
+#: includes/class-simple-mcp-github-updater.php:196
+#, php-format
+msgid "Simple MCP: the release's %s has an unexpected format, so the update was cancelled."
+msgstr "Simple MCP: %s релізу має неочікуваний формат — оновлення скасовано."
+
+#: includes/class-simple-mcp-github-updater.php:210
+msgid "Simple MCP: could not download the update package."
+msgstr "Simple MCP: не вдалося завантажити пакет оновлення."
+
+#. translators: %s: a file name (simple-mcp.zip.sha256)
+#: includes/class-simple-mcp-github-updater.php:218
+#, php-format
+msgid "Simple MCP: the SHA-256 of the downloaded package does not match the release's %s, so the update was cancelled and the file deleted."
+msgstr "Simple MCP: SHA-256 завантаженого пакета не збігається з %s релізу — оновлення скасовано, файл видалено."
+
+#. translators: %s: a file name (simple-mcp.zip.sha256)
+#: includes/class-simple-mcp-github-updater.php:223
+#, php-format
+msgid "The package SHA-256 matches the release's %s."
+msgstr "SHA-256 пакета збігається з %s релізу."
+
+#: includes/class-user-keys.php:42
+msgid "Content core (posts, ACF, media)"
+msgstr "Ядро контенту (пости, ACF, медіа)"
+
+#. translators: %d: a user ID
+#: includes/class-user-keys.php:58
+#, php-format
+msgid "#%d (deleted)"
+msgstr "#%d (видалено)"
+
+#: includes/class-user-keys.php:123
+msgid "Simple MCP — access keys"
+msgstr "Simple MCP — ключі доступу"
+
+#: includes/class-user-keys.php:126
+msgid "MCP access of the role"
+msgstr "MCP-доступ ролі"
+
+#: includes/class-user-keys.php:136
+msgid "allowed"
+msgstr "дозволено"
+
+#. translators: %s: tool groups joined with ·
+#: includes/class-user-keys.php:139
+#, php-format
+msgid "Tool groups of this user (by role): %s. Inside the groups the role's native WordPress capabilities apply."
+msgstr "Групи інструментів цього користувача (за роллю): %s. Всередині груп діють нативні WordPress-права ролі."
+
+#: includes/class-user-keys.php:141
+msgid "denied"
+msgstr "заборонено"
+
+#: includes/class-user-keys.php:142
+msgid "This user's role has no MCP access."
+msgstr "Роль цього користувача не має MCP-доступу."
+
+#. translators: %s: link to Settings → Simple MCP → Permissions
+#: includes/class-user-keys.php:146
+#, php-format
+msgid "Turn it on in %s."
+msgstr "Увімкнути можна в %s."
+
+#. translators: %s: link to Settings → Simple MCP → Permissions
+#: includes/class-user-keys.php:146
+msgid "Settings → Simple MCP → Permissions"
+msgstr "Налаштування → Simple MCP → Права"
+
+#: includes/class-user-keys.php:148
+msgid "Ask the site administrator."
+msgstr "Звернись до адміністратора сайту."
+
+#: includes/class-user-keys.php:157
+msgid "New key"
+msgstr "Новий ключ"
+
+#. translators: %s: the key's name
+#: includes/class-user-keys.php:162
+#, php-format
+msgid "The key “%s” is shown only once. Copy it now:"
+msgstr "Ключ «%s» показується один раз — скопіюй зараз:"
+
+#. translators: %s: the key's name
+#: includes/class-user-keys.php:162
+msgid "The key is shown only once. Copy it now:"
+msgstr "Ключ показується один раз — скопіюй зараз:"
+
+#: includes/class-user-keys.php:164
+msgid "Connecting in Claude Code:"
+msgstr "Підключення в Claude Code:"
+
+#: includes/class-user-keys.php:172
+msgid "Keys"
+msgstr "Ключі"
+
+#: includes/class-user-keys.php:177
+msgid "Name"
+msgstr "Назва"
+
+#: includes/class-user-keys.php:177
+#: includes/class-user-keys.php:183
+msgid "Created"
+msgstr "Створено"
+
+#: includes/class-user-keys.php:177
+#: includes/class-user-keys.php:184
+msgid "By"
+msgstr "Ким"
+
+#: includes/class-user-keys.php:177
+#: includes/class-user-keys.php:193
+msgid "Last used"
+msgstr "Останнє використання"
+
+#: includes/class-user-keys.php:177
+msgid "Actions"
+msgstr "Дії"
+
+#: includes/class-user-keys.php:188
+msgid "owner"
+msgstr "власник"
+
+#: includes/class-user-keys.php:197
+msgid "not used since 2.5.0"
+msgstr "ще не використовувався (з 2.5.0)"
+
+#: includes/class-user-keys.php:197
+msgid "not used yet"
+msgstr "ще не використовувався"
+
+#. translators: %s: the key's name
+#: includes/class-user-keys.php:203
+#, php-format
+msgid "Revoke the key “%s”? Clients connected with it will stop working."
+msgstr "Відкликати ключ «%s»? Клієнти, що ним підключені, перестануть працювати."
+
+#: includes/class-user-keys.php:213
+msgid "Revoke ALL keys of this user?"
+msgstr "Відкликати ВСІ ключі цього користувача?"
+
+#: includes/class-user-keys.php:213
+msgid "Revoke all"
+msgstr "Відкликати всі"
+
+#: includes/class-user-keys.php:216
+msgid "no keys"
+msgstr "жодного ключа"
+
+#: includes/class-user-keys.php:222
+msgid "Name of the new key"
+msgstr "Назва нового ключа"
+
+#: includes/class-user-keys.php:223
+msgid "Name, e.g. Claude Code — laptop"
+msgstr "Назва, напр. Claude Code — ноутбук"
+
+#: includes/class-user-keys.php:226
+msgid "Generate a key"
+msgstr "Згенерувати ключ"
+
+#. translators: %d: the most keys a user may have
+#: includes/class-user-keys.php:230
+#, php-format
+msgid "A new key does not cancel the existing ones. Up to %d key, one per device or client, so that you can revoke them separately."
+msgid_plural "A new key does not cancel the existing ones. Up to %d keys, one per device or client, so that you can revoke them separately."
+msgstr[0] "Новий ключ не скасовує наявні. До %d ключа — окремий для кожного пристрою чи клієнта, щоб відкликати їх незалежно."
+msgstr[1] "Новий ключ не скасовує наявні. До %d ключів — окремий для кожного пристрою чи клієнта, щоб відкликати їх незалежно."
+msgstr[2] "Новий ключ не скасовує наявні. До %d ключів — окремий для кожного пристрою чи клієнта, щоб відкликати їх незалежно."
+
+#. translators: %d: the most keys a user may have
+#: includes/class-user-keys.php:234
+#, php-format
+msgid "The limit of %d key is reached: revoke one you do not need to create a new one."
+msgid_plural "The limit of %d keys is reached: revoke one you do not need to create a new one."
+msgstr[0] "Досягнуто ліміту в %d ключ — відклич непотрібний, щоб створити новий."
+msgstr[1] "Досягнуто ліміту в %d ключі — відклич непотрібний, щоб створити новий."
+msgstr[2] "Досягнуто ліміту в %d ключів — відклич непотрібний, щоб створити новий."
+
+#. translators: %s: the user's roles
+#: includes/class-user-keys.php:239
+#, php-format
+msgid "Only a SHA-256 hash is stored in the database. The key acts as you, with the permissions of your role (%s)."
+msgstr "У БД зберігається лише SHA-256 хеш. Ключ діє від імені тебе з правами ролі (%s)."
+
+#. translators: %s: the user's roles
+#: includes/class-user-keys.php:241
+#, php-format
+msgid "Only a SHA-256 hash is stored in the database. The key acts as this user, with the permissions of their role (%s)."
+msgstr "У БД зберігається лише SHA-256 хеш. Ключ діє від імені цього користувача з правами ролі (%s)."
+
+#. translators: %s: the endpoint address
+#: includes/class-user-keys.php:245
+#, php-format
+msgid "Endpoint: %s"
+msgstr "Ендпоінт: %s"
+
+#: includes/class-user-keys.php:248
+msgid "Keys exist, but the role no longer has MCP access, so authentication is refused. We suggest revoking them."
+msgstr "Ключі існують, але роль більше не має MCP-доступу — автентифікація відхиляється. Радимо відкликати."
+
+#: includes/class-user-keys.php:261
+msgid "Connecting without a key, with OAuth (ChatGPT, Claude, Gemini, Codex, Claude Code)"
+msgstr "Підключення без ключа — через OAuth (ChatGPT, Claude, Gemini, Codex, Claude Code)"
+
+#. translators: %s: the endpoint address
+#: includes/class-user-keys.php:265
+#, php-format
+msgid "The agent needs only the address %s. It opens the login of this site itself and asks for permission; after “Allow” the connection appears in the list above, marked “OAuth”. It acts as you, with the permissions of your role; revoke it right here."
+msgstr "Агенту потрібна лише адреса %s. Він сам відкриє вхід на цей сайт і запитає дозвіл; після «Дозволити» підключення з'явиться в списку вище з позначкою «OAuth». Діє від вашого імені з правами вашої ролі; відкликається тут же."
+
+#: includes/class-user-keys.php:267
+msgid "Settings → Plugins → Browse catalog → Personal → “Add your own MCP server”; the URL is the address above, authentication is OAuth."
+msgstr "Налаштування → Плагіни → Переглянути каталог → Особисті → «Додати власний сервер MCP»; URL — адреса вище, автентифікація — OAuth."
+
+#: includes/class-user-keys.php:268
+msgid "Claude (claude.ai, the app)"
+msgstr "Claude (claude.ai, застосунок)"
+
+#: includes/class-user-keys.php:268
+msgid "Settings → Connectors → “Add custom connector”; only the address, no OAuth Client ID."
+msgstr "Налаштування → Connectors → «Add custom connector»; лише адреса, без OAuth Client ID."
+
+#: includes/class-user-keys.php:269
+msgid "Connected apps → “Connect to an MCP server”; the address above."
+msgstr "Підключені додатки → «Підключитися до сервера MCP»; адреса вище."
+
+#. translators: 1: a command to add the server, 2: the command that signs in
+#: includes/class-user-keys.php:272
+#, php-format
+msgid "%1$s, then %2$s → Authenticate."
+msgstr "%1$s, потім %2$s → Authenticate."
+
+#. translators: 1: a command to add the server, 2: the command that signs in
+#: includes/class-user-keys.php:275
+#, php-format
+msgid "%1$s, then %2$s."
+msgstr "%1$s, потім %2$s."
+
+#: includes/class-user-keys.php:290
+msgid "User not found."
+msgstr "Користувача не знайдено."
+
+#: includes/class-user-keys.php:293
+msgid "This user's role has no MCP access. Turn it on first in Settings → Simple MCP."
+msgstr "Роль цього користувача не має MCP-доступу — спершу увімкни її в Налаштування → Simple MCP."
+
+#: includes/tools/class-simple-mcp-tools-abilities.php:162
+msgid "no MCP mark (meta.mcp.public or meta.public)"
+msgstr "немає позначки MCP (meta.mcp.public або meta.public)"
+
+#: includes/tools/class-simple-mcp-tools-abilities.php:167
+msgid "the name does not turn into a tool name"
+msgstr "ім'я не перетворюється на ім'я інструмента"
+
+#. translators: %s: another ability's name
+#: includes/tools/class-simple-mcp-tools-abilities.php:170
+#, php-format
+msgid "the same tool name as %s"
+msgstr "те саме ім'я інструмента, що й у %s"
+
+#. translators: %s: the PHP version of the server
+#: simple-mcp.php:30
+#, php-format
+msgid "Simple MCP needs PHP 8.1 or newer (now %s), so the plugin was not loaded. Update the site's PHP."
+msgstr "Simple MCP потребує PHP 8.1 або новіший (зараз %s) — плагін не завантажено. Онови PHP сайту."

@@ -10,7 +10,8 @@
  * during the update — saves everything as before; old log links land on «Журнал». «Автоматичне прибирання»
  * (2.7.6) saves its switch and interval and reschedules the WP-Cron event, but only when the form had those
  * fields (a page from 2.7.5 or older must not switch it off). Writes the plugin option and the cron schedule
- * and restores both at the end. Exit code 1 on any failure.
+ * and restores both at the end. Translations (2.7.9): languages/simple-mcp-uk.mo loads for the uk locale and the
+ * page renders in Ukrainian. Exit code 1 on any failure.
  */
 if (!defined('ABSPATH')) exit;
 require_once ABSPATH . 'wp-admin/includes/template.php';
@@ -71,12 +72,12 @@ $smcp_cron = _get_cron_array();
 try {
     // ── Rendering ────────────────────────────────────────────────────────────
     $smcp_fields = ['roles' => 'name="roles[', 'oauth' => 'name="oauth_enabled"', 'settings' => 'name="rate_limit"', 'log' => 'simple_mcp_clear_log'];
-    foreach (Simple_MCP_Admin::TABS as $smcp_tab => $smcp_label) {
+    foreach (Simple_MCP_Admin::tabs() as $smcp_tab => $smcp_label) {
         $smcp_html = smcp_tabs_render(['page' => 'simple-mcp', 'tab' => $smcp_tab]);
         smcp_tabs_check(substr_count($smcp_html, 'nav-tab-active') === 1
             && preg_match('~class="nav-tab nav-tab-active"[^>]*>' . preg_quote(esc_html($smcp_label), '~') . '</a>~', $smcp_html),
             "tab «{$smcp_label}» is the active one");
-        smcp_tabs_check(preg_match_all('~class="nav-tab(?: nav-tab-active)?"~', $smcp_html) === count(Simple_MCP_Admin::TABS), "tab «{$smcp_label}»: all six tabs in the bar");
+        smcp_tabs_check(preg_match_all('~class="nav-tab(?: nav-tab-active)?"~', $smcp_html) === count(Simple_MCP_Admin::tabs()), "tab «{$smcp_label}»: all six tabs in the bar");
         preg_match_all('~name="tab" value="([a-z_]+)"~', $smcp_html, $smcp_m);
         $smcp_want = in_array($smcp_tab, Simple_MCP_Admin::FORM_TABS, true) ? [$smcp_tab] : ($smcp_tab === 'log' ? ['log'] : []);
         smcp_tabs_check($smcp_m[1] === $smcp_want, "tab «{$smcp_label}»: its own form only", $smcp_m[1]);
@@ -87,7 +88,7 @@ try {
         }
     }
     $smcp_html = smcp_tabs_render(['page' => 'simple-mcp']);
-    smcp_tabs_check(strpos($smcp_html, 'class="nav-tab nav-tab-active" aria-current="page">Підключення<') !== false, 'no tab → «Підключення»');
+    smcp_tabs_check(strpos($smcp_html, 'class="nav-tab nav-tab-active" aria-current="page">' . esc_html(__('Connection', 'simple-mcp')) . '<') !== false, 'no tab → «Підключення»');
     smcp_tabs_check(strpos($smcp_html, 'simple-mcp-log') !== false && strpos($smcp_html, 'location.replace') !== false, '… with the script that takes old #simple-mcp-log links to «Журнал»');
     $_GET = ['page' => 'simple-mcp', 'log_page' => '2'];
     smcp_tabs_check(Simple_MCP_Admin::current_tab() === 'log', 'old log pagination link → «Журнал»');
@@ -131,7 +132,7 @@ try {
     smcp_tabs_save(['tab' => 'settings', 'rate_limit' => '77', 'housekeeping' => '1', 'housekeeping_every' => 'every_second'] + $smcp_settings_post);
     smcp_tabs_check(Simple_MCP::options()['housekeeping_every'] === 'daily' && $smcp_event() === 'daily', 'an unknown interval is saved as «щодня»', Simple_MCP::options());
     $smcp_html = smcp_tabs_render(['page' => 'simple-mcp', 'tab' => 'settings']);
-    smcp_tabs_check(preg_match('~name="housekeeping" value="1"\s+checked=\'checked\'~', $smcp_html) && strpos($smcp_html, '<option value="daily"  selected=\'selected\'>щодня</option>') !== false,
+    smcp_tabs_check(preg_match('~name="housekeeping" value="1"\s+checked=\'checked\'~', $smcp_html) && strpos($smcp_html, '<option value="daily"  selected=\'selected\'>' . esc_html(__('daily', 'simple-mcp')) . '</option>') !== false,
         '«Налаштування» shows the switch on and «щодня» selected');
 
     // «OAuth» — only its switches (an unchecked one is off), nothing else
@@ -155,6 +156,31 @@ try {
     smcp_tabs_check((int) $smcp_now['rate_limit'] === 55 && empty($smcp_now['oauth_enabled']) && empty($smcp_now['roles']['administrator']['blocks']),
         'a POST without a tab saves every field, as the old single form did', $smcp_now);
     smcp_tabs_check(strpos($smcp_loc, 'saved=1') !== false, '… and redirects with «Збережено»', $smcp_loc);
+
+    // ── Translations (2.7.9): the page in English by default and in Ukrainian from languages/simple-mcp-uk.mo ──
+    $smcp_html = smcp_tabs_render(['page' => 'simple-mcp', 'tab' => 'connection']);
+    $smcp_lang = determine_locale();
+    if (strpos($smcp_lang, 'en') === 0) {
+        smcp_tabs_check(strpos($smcp_html, '>Access key<') !== false && strpos($smcp_html, 'Ключ доступу') === false, "an English site ($smcp_lang) shows the English page");
+    }
+    // load_plugin_textdomain (on init) only registers the folder since WordPress 6.7; the strings load on first use
+    global $wp_textdomain_registry;
+    $smcp_dir = WP_PLUGIN_DIR . '/' . dirname(SIMPLE_MCP_BASENAME) . '/languages/';
+    if (isset($wp_textdomain_registry) && method_exists($wp_textdomain_registry, 'get')) {
+        smcp_tabs_check(trailingslashit((string) $wp_textdomain_registry->get('simple-mcp', 'uk')) === $smcp_dir, 'WordPress looks for the uk translation in languages/ of the plugin', $wp_textdomain_registry->get('simple-mcp', 'uk'));
+    }
+    unload_textdomain('simple-mcp', true);
+    smcp_tabs_check(load_textdomain('simple-mcp', $smcp_dir . 'simple-mcp-uk.mo', 'uk') === true && __('Connection', 'simple-mcp') === 'Підключення', 'languages/simple-mcp-uk.mo loads');
+    $smcp_html = smcp_tabs_render(['page' => 'simple-mcp', 'tab' => 'connection']);
+    smcp_tabs_check(strpos($smcp_html, 'aria-current="page">Підключення<') !== false && strpos($smcp_html, '>Ключ доступу<') !== false
+        && strpos($smcp_html, 'вкладку <a href=') !== false && strpos($smcp_html, '«Журнал»</a>') !== false, 'in Ukrainian: the tabs, the labels and the tab links in «»');
+    $smcp_html = smcp_tabs_render(['page' => 'simple-mcp', 'tab' => 'settings']);
+    smcp_tabs_check(strpos($smcp_html, '>Автоматичне прибирання<') !== false && strpos($smcp_html, '>щодня</option>') !== false
+        && strpos($smcp_html, 'Востаннє: ') !== false && strpos($smcp_html, '<code>simple_mcp_prune</code>') !== false, '«Налаштування» in Ukrainian, markup kept');
+    smcp_tabs_check(sprintf(_n('The user already has %d key: revoke one you do not need to create a new one.', 'The user already has %d keys: revoke one you do not need to create a new one.', 3, 'simple-mcp'), 3) === 'У користувача вже 3 ключі — відклич непотрібний, щоб створити новий.'
+        && sprintf(_n('The user already has %d key: revoke one you do not need to create a new one.', 'The user already has %d keys: revoke one you do not need to create a new one.', 11, 'simple-mcp'), 11) === 'У користувача вже 11 ключів — відклич непотрібний, щоб створити новий.',
+        'Ukrainian plural forms (3 ключі, 11 ключів)');
+    unload_textdomain('simple-mcp', true); // the site's own locale loads again on the next string
 } finally {
     if ($smcp_orig === null) delete_option(Simple_MCP::OPTION);
     else update_option(Simple_MCP::OPTION, $smcp_orig);

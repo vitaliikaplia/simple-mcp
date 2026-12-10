@@ -48,6 +48,14 @@ function apply_filters($hook, $value) { return $value; }
 function do_action($hook) {}
 function is_wp_error($thing) { return $thing instanceof WP_Error; }
 function __($text, $domain = 'default') { return $text; }
+// Інші функції перекладу: у юніт-тестах — мова-джерело (англійська), як на сайті без перекладу
+function _x($text, $context, $domain = 'default') { return $text; }
+function _n($single, $plural, $number, $domain = 'default') { return $number == 1 ? $single : $plural; }
+function _e($text, $domain = 'default') { echo $text; }
+function esc_html__($text, $domain = 'default') { return esc_html($text); }
+function esc_html_e($text, $domain = 'default') { echo esc_html($text); }
+function esc_attr__($text, $domain = 'default') { return esc_attr($text); }
+function esc_attr_e($text, $domain = 'default') { echo esc_attr($text); }
 function esc_html($text) { return htmlspecialchars((string) $text, ENT_QUOTES, 'UTF-8', false); }
 function esc_attr($text) { return htmlspecialchars((string) $text, ENT_QUOTES, 'UTF-8', false); }
 function esc_url($url) {

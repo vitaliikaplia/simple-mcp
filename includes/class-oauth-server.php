@@ -71,7 +71,7 @@ class Simple_MCP_OAuth_Server {
 
         try {
             if (!Simple_MCP_Auth::request_is_https() && !(defined('SIMPLE_MCP_ALLOW_INSECURE') && SIMPLE_MCP_ALLOW_INSECURE)) {
-                if ($door === 'authorize') self::page(403, 'Потрібен HTTPS', '<p>Підключення агентів працює лише через HTTPS.</p>');
+                if ($door === 'authorize') self::page(403, __('HTTPS required', 'simple-mcp'), '<p>' . esc_html__('Agents can connect only over HTTPS.', 'simple-mcp') . '</p>');
                 self::json(403, ['error' => 'invalid_request', 'error_description' => 'HTTPS is required.']);
             }
             switch ($door) {
@@ -84,7 +84,7 @@ class Simple_MCP_OAuth_Server {
             }
         } catch (\Throwable $e) {
             self::journal_refusal($door, 'failed on our side — ' . substr($e->getMessage(), 0, 200));
-            if ($door === 'authorize') self::page(500, 'Помилка', '<p>Не вдалося обробити запит. Спробуйте ще раз.</p>');
+            if ($door === 'authorize') self::page(500, __('Error', 'simple-mcp'), '<p>' . esc_html__('The request could not be processed. Please try again.', 'simple-mcp') . '</p>');
             self::json(500, ['error' => 'server_error', 'error_description' => 'Internal error.']);
         }
         return true; // недосяжно: кожна гілка завершує запит
@@ -375,13 +375,13 @@ class Simple_MCP_OAuth_Server {
     private static function authorize() {
         $method = strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'));
         if ($method !== 'GET' && $method !== 'HEAD' && $method !== 'POST') {
-            self::page(405, 'Метод не підтримується', '<p>Ця адреса приймає лише GET і POST.</p>');
+            self::page(405, __('Method not supported', 'simple-mcp'), '<p>' . esc_html__('This address accepts only GET and POST.', 'simple-mcp') . '</p>');
         }
         $post = $method === 'POST';
         $in   = self::request_fields($post ? wp_unslash($_POST) : wp_unslash($_GET));
 
         if (!Simple_MCP_OAuth::tables_ready()) {
-            self::page(400, 'Агента не впізнано', '<p>Цей агент не зареєстрований на сайті. Почніть підключення в агенті заново.</p>');
+            self::page(400, __('Agent not recognized', 'simple-mcp'), '<p>' . esc_html__('This agent is not registered on the site. Start connecting again in the agent.', 'simple-mcp') . '</p>');
         }
         $checked = Simple_MCP_OAuth::check_authorize($in);
         if (isset($checked['fatal'])) self::problem($checked);
@@ -398,10 +398,13 @@ class Simple_MCP_OAuth_Server {
             exit;
         }
         $user = wp_get_current_user();
+        self::user_locale($user); // далі сторінки й тексти — мовою цієї людини
 
         if ($post) {
             if (!wp_verify_nonce((string) ($_POST['_wpnonce'] ?? ''), 'simple_mcp_oauth_consent')) {
-                self::page(403, 'Сторінка застаріла', '<p>Форма згоди застаріла. <a href="' . esc_url(self::consent_url($checked['params'])) . '">Відкрити її знову</a>.</p>');
+                /* translators: %s: link "Open it again" */
+                self::page(403, __('Page expired', 'simple-mcp'), '<p>' . sprintf(esc_html__('The consent form has expired. %s.', 'simple-mcp'),
+                    '<a href="' . esc_url(self::consent_url($checked['params'])) . '">' . esc_html__('Open it again', 'simple-mcp') . '</a>') . '</p>');
             }
             $decision = (string) ($_POST['decision'] ?? '');
             $client   = $checked['client'];
@@ -437,6 +440,16 @@ class Simple_MCP_OAuth_Server {
         self::consent($checked, $user, $existing, !$existing && Simple_MCP_OAuth::at_limit($user->ID));
     }
 
+    /**
+     * Мова сторінок згоди й листа — мова профілю людини (як у її адмінці), а не сайту. Переклади плагіна
+     * перевантажуються самі (switch_to_locale); до 6.2 — без switch_to_user_locale.
+     */
+    private static function user_locale(WP_User $user) {
+        if (!$user->ID) return false;
+        if (function_exists('switch_to_user_locale')) return switch_to_user_locale($user->ID);
+        return switch_to_locale(get_user_locale($user));
+    }
+
     /** Назва агента за замовчуванням: що заявив клієнт, інакше — відомий агент за адресою */
     private static function default_name(array $checked) {
         $n = (string) $checked['client']['client_name'];
@@ -465,7 +478,7 @@ class Simple_MCP_OAuth_Server {
         self::page_headers($status);
         $site = wp_specialchars_decode((string) get_bloginfo('name'), ENT_QUOTES);
         $icon = function_exists('get_site_icon_url') ? get_site_icon_url(96) : '';
-        echo '<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+        echo '<!doctype html><html lang="' . esc_attr(get_bloginfo('language')) . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
             . '<meta name="robots" content="noindex, nofollow"><title>' . esc_html($title . ' — ' . $site) . '</title>' . $head
             . '<style>' . self::css() . '</style></head><body><main class="card">'
             . '<div class="site">' . ($icon ? '<img src="' . esc_url($icon) . '" alt="" width="40" height="40">' : '<span class="tile">' . esc_html(self::initial($site)) . '</span>')
@@ -503,12 +516,14 @@ class Simple_MCP_OAuth_Server {
     /** Сторінка без редиректу: невідомий клієнт, незареєстрована адреса чи адреса поза політикою сайту */
     private static function problem(array $checked) {
         $why = [
-            'client'   => 'Цей агент не зареєстрований на сайті (або реєстрацію давно прибрано). Почніть підключення в агенті заново.',
-            'redirect' => 'Агент попросив повернути відповідь на адресу, яку не реєстрував. Відповідь не надіслано.',
-            'policy'   => 'Сайт дозволяє підключати лише відомих ШІ-агентів (ChatGPT, Claude, Gemini, застосунки на вашому комп\'ютері), а цей агент повертає відповідь на '
-                . '«' . Simple_MCP_OAuth::destination($checked['redirect_uri'] ?? '') . '». Адміністратор сайту може дозволити будь-які адреси в налаштуваннях Simple MCP.',
+            'client'   => __('This agent is not registered on the site (or its registration was cleaned up long ago). Start connecting again in the agent.', 'simple-mcp'),
+            'redirect' => __('The agent asked to send the answer to an address it did not register. No answer was sent.', 'simple-mcp'),
+            /* translators: %s: where the agent wants the answer (a host) */
+            'policy'   => sprintf(__('The site allows connecting only known AI agents (ChatGPT, Claude, Gemini, apps on your computer), and this agent sends the answer to “%s”. The site administrator can allow any address in the Simple MCP settings.', 'simple-mcp'),
+                Simple_MCP_OAuth::destination($checked['redirect_uri'] ?? '')),
         ];
-        self::page(400, 'Підключення неможливе', '<h1>Підключення неможливе</h1><p>' . esc_html($why[$checked['fatal']] ?? $why['client']) . '</p>');
+        $title = __('Connection not possible', 'simple-mcp');
+        self::page(400, $title, '<h1>' . esc_html($title) . '</h1><p>' . esc_html($why[$checked['fatal']] ?? $why['client']) . '</p>');
     }
 
     /** Відповідь клієнту після POST згоди: сторінка з meta refresh і кнопкою (не 302 — див. шапку) */
@@ -517,10 +532,11 @@ class Simple_MCP_OAuth_Server {
         $agent = self::default_name($checked);
         $ok    = isset($fields['code']);
         // адресу перевірено при реєстрації (https, loopback або схема застосунку, без javascript:/data:) — esc_attr, бо esc_url ріже схеми застосунків
-        $inner = '<h1>' . esc_html($ok ? 'Готово — повертаємося до «' . $agent . '»' : 'Повертаємося до «' . $agent . '»') . '</h1>'
-            . '<p>' . esc_html($ok ? 'Підключення дозволено. Якщо агент не відкрився сам, натисніть «Продовжити».' : 'Підключення не дозволено.') . '</p>'
-            . '<div class="actions"><a class="btn" href="' . esc_attr($url) . '">Продовжити</a></div>';
-        self::page(200, $ok ? 'Підключення дозволено' : 'Підключення скасовано', $inner,
+        /* translators: %s: the agent's name */
+        $inner = '<h1>' . esc_html(sprintf($ok ? __('Done: returning to “%s”', 'simple-mcp') : __('Returning to “%s”', 'simple-mcp'), $agent)) . '</h1>'
+            . '<p>' . esc_html($ok ? __('The connection is allowed. If the agent did not open by itself, click “Continue”.', 'simple-mcp') : __('The connection was not allowed.', 'simple-mcp')) . '</p>'
+            . '<div class="actions"><a class="btn" href="' . esc_attr($url) . '">' . esc_html__('Continue', 'simple-mcp') . '</a></div>';
+        self::page(200, $ok ? __('Connection allowed', 'simple-mcp') : __('Connection cancelled', 'simple-mcp'), $inner,
             '<meta http-equiv="refresh" content="0;url=' . esc_attr($url) . '">');
     }
 
@@ -539,7 +555,7 @@ class Simple_MCP_OAuth_Server {
         $dest     = Simple_MCP_OAuth::destination($redirect);
         $known    = Simple_MCP_OAuth::known_agent($redirect);
         $name     = $existing ? $existing['name'] : self::default_name($checked);
-        $claimed  = $client['client_name'] !== '' ? $client['client_name'] : ($known !== '' ? $known : 'MCP-клієнт');
+        $claimed  = $client['client_name'] !== '' ? $client['client_name'] : ($known !== '' ? $known : __('MCP client', 'simple-mcp'));
         $site     = wp_specialchars_decode((string) get_bloginfo('name'), ENT_QUOTES);
 
         $perms = Simple_MCP::user_perms($user);
@@ -558,41 +574,50 @@ class Simple_MCP_OAuth_Server {
             return translate_user_role($r);
         }, (array) $user->roles));
 
-        $h  = '<h1>' . esc_html('Підключити «' . $claimed . '» до сайту «' . $site . '»?') . '</h1>';
+        /* translators: 1: the agent's name, 2: the site's name */
+        $h  = '<h1>' . esc_html(sprintf(__('Connect “%1$s” to the site “%2$s”?', 'simple-mcp'), $claimed, $site)) . '</h1>';
         $h .= $known !== ''
             ? '<span class="agent ok">✓ ' . esc_html($known . ($dest !== '' && $known !== $dest ? ' · ' . $dest : '')) . '</span>'
-            : '<span class="agent warn">⚠ ' . esc_html('Невідомий агент · відповідь піде на «' . $dest . '»') . '</span>';
+            /* translators: %s: where the answer goes (a host) */
+            : '<span class="agent warn">⚠ ' . esc_html(sprintf(__('Unknown agent · the answer goes to “%s”', 'simple-mcp'), $dest)) . '</span>';
 
         if (!$has) {
-            $h .= '<p>' . esc_html('Ваша роль на цьому сайті не має доступу до MCP, тож агента підключити не можна. Зверніться до адміністратора сайту.') . '</p>';
+            $h .= '<p>' . esc_html__('Your role on this site has no MCP access, so the agent cannot be connected. Ask the site administrator.', 'simple-mcp') . '</p>';
         } else {
-            $h .= '<p>Агент діятиме <strong>від вашого імені</strong> з правами вашої ролі:</p><ul>'
-                . '<li>' . esc_html('користувач ' . $user->user_login . ($roles !== '' ? ' (' . $roles . ')' : '')) . '</li>'
-                . '<li>' . esc_html('інструменти: ' . implode(' · ', $granted)) . '</li>'
-                . (!empty($perms['wp_cli']) ? '<li><strong>' . esc_html('включно з WP-CLI — повний доступ до сайту й бази даних') . '</strong></li>' : '')
-                . '<li>' . esc_html('кожен виклик пишеться в журнал; відкликати підключення можна будь-коли в профілі (Simple MCP — ключі доступу)') . '</li></ul>';
-            $h .= '<p class="muted">' . esc_html('Відповідь піде на: ' . ($dest !== '' ? $dest : $redirect) . '. Назва агента — лише те, що він сам про себе заявив; довіряйте адресі.') . '</p>';
+            $h .= '<p>' . wp_kses(__('The agent will act <strong>as you</strong>, with the permissions of your role:', 'simple-mcp'), ['strong' => []]) . '</p><ul>'
+                /* translators: %s: a user login, with roles in brackets */
+                . '<li>' . esc_html(sprintf(__('user %s', 'simple-mcp'), $user->user_login . ($roles !== '' ? ' (' . $roles . ')' : ''))) . '</li>'
+                /* translators: %s: tool groups joined with · */
+                . '<li>' . esc_html(sprintf(__('tools: %s', 'simple-mcp'), implode(' · ', $granted))) . '</li>'
+                . (!empty($perms['wp_cli']) ? '<li><strong>' . esc_html__('including WP-CLI: full access to the site and its database', 'simple-mcp') . '</strong></li>' : '')
+                . '<li>' . esc_html__('every call is logged; you can revoke the connection at any time in your profile (Simple MCP — access keys)', 'simple-mcp') . '</li></ul>';
+            /* translators: %s: where the answer goes (a host or an address) */
+            $h .= '<p class="muted">' . esc_html(sprintf(__('The answer goes to: %s. The agent\'s name is only what it says about itself; trust the address.', 'simple-mcp'), $dest !== '' ? $dest : $redirect)) . '</p>';
         }
-        $h .= '<p class="muted">' . esc_html('Ви увійшли як ' . $user->user_login . ($user->user_email ? ' (' . $user->user_email . ')' : '') . '.')
-            . ' <a href="' . esc_url(wp_logout_url(self::consent_url($checked['params']))) . '">Не ви?</a></p>';
+        /* translators: %s: a user login, with the email in brackets */
+        $h .= '<p class="muted">' . esc_html(sprintf(__('You are signed in as %s.', 'simple-mcp'), $user->user_login . ($user->user_email ? ' (' . $user->user_email . ')' : '')))
+            . ' <a href="' . esc_url(wp_logout_url(self::consent_url($checked['params']))) . '">' . esc_html__('Not you?', 'simple-mcp') . '</a></p>';
 
         $form  = '<form method="post" action="' . esc_url(self::consent_url()) . '">' . wp_nonce_field('simple_mcp_oauth_consent', '_wpnonce', false, false);
         foreach ($checked['params'] as $k => $v) {
             $form .= '<input type="hidden" name="' . esc_attr($k) . '" value="' . esc_attr((string) $v) . '">';
         }
         if ($has && $existing) {
-            $h .= '<div class="box">' . esc_html('Цей агент уже підключений як «' . $existing['name'] . '» — підключення буде поновлено, нового ключа не з\'явиться.') . '</div>';
+            /* translators: %s: the connection's name */
+            $h .= '<div class="box">' . esc_html(sprintf(__('This agent is already connected as “%s”: the connection will be renewed, no new key appears.', 'simple-mcp'), $existing['name'])) . '</div>';
         } elseif ($has && $full) {
-            $h .= '<div class="box">' . esc_html('У вас уже ' . Simple_MCP_Auth::MAX_KEYS . ' ключів і підключень — відкличте непотрібне в профілі, щоб підключити нового агента.') . '</div>';
+            /* translators: %d: the most keys a user may have */
+            $h .= '<div class="box">' . esc_html(sprintf(_n('You already have %d key or connection: revoke one you do not need in your profile to connect a new agent.',
+                'You already have %d keys and connections: revoke one you do not need in your profile to connect a new agent.', Simple_MCP_Auth::MAX_KEYS, 'simple-mcp'), Simple_MCP_Auth::MAX_KEYS)) . '</div>';
         } elseif ($has) {
-            $form .= '<label for="agent_name">Назва агента</label><input type="text" id="agent_name" name="agent_name" maxlength="60" value="' . esc_attr($name) . '" autocomplete="off">';
+            $form .= '<label for="agent_name">' . esc_html__('Agent name', 'simple-mcp') . '</label><input type="text" id="agent_name" name="agent_name" maxlength="60" value="' . esc_attr($name) . '" autocomplete="off">';
         }
         $can   = $has && ($existing || !$full);
         $form .= '<div class="actions">'
-            . '<button type="submit" name="decision" value="allow" class="arm"' . ($can ? '' : ' disabled') . '>Дозволити</button>'
-            . '<button type="submit" name="decision" value="deny" class="secondary">Скасувати</button>'
+            . '<button type="submit" name="decision" value="allow" class="arm"' . ($can ? '' : ' disabled') . '>' . esc_html__('Allow', 'simple-mcp') . '</button>'
+            . '<button type="submit" name="decision" value="deny" class="secondary">' . esc_html__('Cancel', 'simple-mcp') . '</button>'
             . '</div></form>';
-        self::page(200, 'Підключення агента', $h . $form);
+        self::page(200, __('Connect an agent', 'simple-mcp'), $h . $form);
     }
 
     // ── Лист про нове підключення ─────────────────────────────────────────
@@ -601,22 +626,29 @@ class Simple_MCP_OAuth_Server {
     private static function notify(array $grant, array $client) {
         $user = $grant['user'] ?? get_userdata((int) $grant['user_id']);
         if (!$user || !is_email($user->user_email)) return;
+        $switched = self::user_locale($user); // лист — мовою профілю отримувача
         $site    = wp_specialchars_decode((string) get_bloginfo('name'), ENT_QUOTES);
         $profile = admin_url('profile.php') . '#simple-mcp';
-        $subject = sprintf('[%s] Підключено ШІ-агента «%s»', $site, $grant['name']);
+        /* translators: 1: the site's name, 2: the agent's name */
+        $subject = sprintf(__('[%1$s] AI agent “%2$s” connected', 'simple-mcp'), $site, $grant['name']);
         $lines = [
-            sprintf('Вітаємо, %s!', $user->display_name ?: $user->user_login),
+            /* translators: %s: the person's name */
+            sprintf(__('Hello, %s!', 'simple-mcp'), $user->display_name ?: $user->user_login),
             '',
-            sprintf('До вашого облікового запису «%s» на сайті %s через OAuth підключено ШІ-агента «%s».', $user->user_login, home_url('/'), $grant['name']),
-            sprintf('Агент повертає відповіді на: %s', $grant['host'] !== '' ? $grant['host'] : '—'),
-            sprintf('Коли: %s', wp_date(get_option('date_format') . ' H:i')),
+            /* translators: 1: a user login, 2: the site's address, 3: the agent's name */
+            sprintf(__('The AI agent “%3$s” was connected with OAuth to your account “%1$s” on %2$s.', 'simple-mcp'), $user->user_login, home_url('/'), $grant['name']),
+            /* translators: %s: a host */
+            sprintf(__('The agent receives answers at: %s', 'simple-mcp'), $grant['host'] !== '' ? $grant['host'] : '—'),
+            /* translators: %s: date and time */
+            sprintf(__('When: %s', 'simple-mcp'), wp_date(get_option('date_format') . ' H:i')),
             '',
-            'Агент діє від вашого імені з правами вашої ролі, і кожен його виклик пишеться в журнал Simple MCP.',
+            __('The agent acts as you, with the permissions of your role, and every call it makes is written to the Simple MCP log.', 'simple-mcp'),
             '',
-            'Якщо це були не ви — відкличте підключення в профілі (розділ «Simple MCP — ключі доступу»):',
+            __('If this was not you, revoke the connection in your profile (the “Simple MCP — access keys” section):', 'simple-mcp'),
             $profile,
         ];
         $lines = apply_filters('simple_mcp_oauth_notice_lines', $lines, $grant, $client, $user);
         wp_mail($user->user_email, $subject, implode("\n", (array) $lines));
+        if ($switched) restore_previous_locale();
     }
 }

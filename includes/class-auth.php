@@ -274,7 +274,7 @@ class Simple_MCP_Auth {
             $used = get_user_meta($user_id, self::LEGACY_USED_META, true);
             $keys[] = [
                 'id'         => self::LEGACY_ID,
-                'name'       => 'Ключ до 2.5.0 (легасі)',
+                'name'       => __('Key from before 2.5.0 (legacy)', 'simple-mcp'),
                 'hash'       => $legacy,
                 'created'    => (int) get_user_meta($user_id, Simple_MCP::USER_KEY_CREATED, true),
                 'created_by' => 0,
@@ -295,13 +295,16 @@ class Simple_MCP_Auth {
      */
     static function create_key($user_id, $name = '', $created_by = null, $via = '') {
         $user_id = (int) $user_id;
-        if ($user_id <= 0) return new WP_Error('nouser', 'Невірний користувач');
+        if ($user_id <= 0) return new WP_Error('nouser', __('Invalid user.', 'simple-mcp'));
         if (count(self::keys_for($user_id)) >= self::MAX_KEYS) {
-            return new WP_Error('max_keys', 'У користувача вже ' . self::MAX_KEYS . ' ключів — відклич непотрібний, щоб створити новий.');
+            /* translators: %d: the most keys a user may have */
+            return new WP_Error('max_keys', sprintf(_n('The user already has %d key: revoke one you do not need to create a new one.',
+                'The user already has %d keys: revoke one you do not need to create a new one.', self::MAX_KEYS, 'simple-mcp'), self::MAX_KEYS));
         }
         $name = trim(sanitize_text_field((string) $name));
         if (function_exists('mb_substr')) $name = mb_substr($name, 0, 60);
-        if ($name === '') $name = 'Ключ від ' . wp_date('Y-m-d H:i');
+        /* translators: %s: date and time */
+        if ($name === '') $name = sprintf(__('Key of %s', 'simple-mcp'), wp_date('Y-m-d H:i'));
 
         $plain = self::KEY_PREFIX . '-' . $user_id . '-' . wp_generate_password(64, false, false);
         $entry = [
@@ -324,7 +327,7 @@ class Simple_MCP_Auth {
         foreach (self::stored_keys($user_id) as $k) {
             if ($k['id'] === $entry['id'] && hash_equals($k['hash'], $entry['hash'])) $saved = true;
         }
-        if (!$saved) return new WP_Error('save_failed', 'Не вдалося зберегти ключ');
+        if (!$saved) return new WP_Error('save_failed', __('The key could not be saved.', 'simple-mcp'));
 
         return ['key' => $plain, 'id' => $entry['id'], 'name' => $name];
     }

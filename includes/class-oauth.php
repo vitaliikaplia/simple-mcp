@@ -246,7 +246,7 @@ class Simple_MCP_OAuth {
         $scheme = strtolower($p['scheme']);
         $host   = strtolower((string) ($p['host'] ?? ''));
         if ($scheme === 'http' || $scheme === 'https') {
-            if (self::is_loopback($host)) return 'Агент на цьому комп\'ютері';
+            if (self::is_loopback($host)) return __('An agent on this computer', 'simple-mcp');
             if ($scheme !== 'https' || $host === '') return '';
             foreach (self::known_hosts() as $known => $info) {
                 $known = strtolower((string) $known);
@@ -258,7 +258,7 @@ class Simple_MCP_OAuth {
         }
         if (self::redirect_problem($uri) !== '') return '';
         // власна схема — відома лише як зворотне DNS-ім'я (com.example.app) або схема знайомого застосунку
-        return (strpos($scheme, '.') !== false || in_array($scheme, self::APP_SCHEMES, true)) ? 'Застосунок на цьому комп\'ютері' : '';
+        return (strpos($scheme, '.') !== false || in_array($scheme, self::APP_SCHEMES, true)) ? __('An app on this computer', 'simple-mcp') : '';
     }
 
     /** Чи пускає адресу політика сайту: відомі агенти або «будь-які» */

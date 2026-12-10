@@ -1,14 +1,16 @@
 <?php
 /**
  * Plugin Name: Simple MCP
- * Description: Приватний MCP-сервер для WordPress: власний ендпоінт поза REST API, персональні ключі з дзеркаленням ролей/прав WordPress, WP-CLI для адмінів (deny-list) + безпечні типізовані інструменти для контенту, Gutenberg-блоків, ACF, медіа та мультимовності.
- * Version: 2.7.8
+ * Description: A private MCP server for WordPress: its own endpoint outside the REST API, personal keys that mirror WordPress roles and capabilities, WP-CLI for administrators (with a deny-list) and safe typed tools for content, Gutenberg blocks, ACF, media and multilingual sites.
+ * Version: 2.7.9
  * Author: Vitalii Kaplia
  * Author URI: https://kaplia.pro/
  * Requires at least: 6.0
  * Requires PHP: 8.1
  * Tested up to: 7.1
  * Update URI: https://github.com/vitaliikaplia/simple-mcp
+ * Text Domain: simple-mcp
+ * Domain Path: /languages
  * License: GPL-2.0-or-later
  *
  * Приватний плагін — не для публікації. Використовується для власних проєктів.
@@ -22,16 +24,23 @@ if (!defined('ABSPATH')) exit;
 if (PHP_VERSION_ID < 80100) {
     $simple_mcp_old_php = function () {
         if (!current_user_can('activate_plugins')) return;
-        echo '<div class="notice notice-error"><p>Simple MCP потребує PHP 8.1 або новіший (зараз ',
-            esc_html(PHP_VERSION), ') — плагін не завантажено. Онови PHP сайту.</p></div>';
+        $msg = 'Simple MCP needs PHP 8.1 or newer (now %s), so the plugin was not loaded. Update the site\'s PHP.';
+        if (function_exists('__')) {
+            /* translators: %s: the PHP version of the server */
+            $msg = __('Simple MCP needs PHP 8.1 or newer (now %s), so the plugin was not loaded. Update the site\'s PHP.', 'simple-mcp');
+        }
+        echo '<div class="notice notice-error"><p>', esc_html(sprintf($msg, PHP_VERSION)), '</p></div>';
     };
     add_action('admin_notices', $simple_mcp_old_php);
     add_action('network_admin_notices', $simple_mcp_old_php);
+    add_action('init', function () {
+        if (function_exists('load_plugin_textdomain')) load_plugin_textdomain('simple-mcp', false, basename(__DIR__) . '/languages');
+    });
     unset($simple_mcp_old_php);
     return;
 }
 
-define('SIMPLE_MCP_VERSION', '2.7.8');
+define('SIMPLE_MCP_VERSION', '2.7.9');
 define('SIMPLE_MCP_FILE', __FILE__);
 define('SIMPLE_MCP_DIR', plugin_dir_path(__FILE__));
 define('SIMPLE_MCP_URL', plugin_dir_url(__FILE__));
@@ -55,6 +64,12 @@ require_once SIMPLE_MCP_DIR . 'includes/class-simple-mcp-github-updater.php';
 foreach (glob(SIMPLE_MCP_DIR . 'includes/tools/*.php') as $__tool_module) {
     require_once $__tool_module;
 }
+
+// Переклади того, що бачать люди (адмінка, профіль, сторінка згоди OAuth, лист, оновлення): мова-джерело — англійська,
+// languages/simple-mcp-uk.mo — українська. Відповіді агентам (описи інструментів, інструкції, помилки) не перекладаються.
+add_action('init', function () {
+    load_plugin_textdomain('simple-mcp', false, dirname(SIMPLE_MCP_BASENAME) . '/languages');
+});
 
 register_activation_hook(__FILE__, ['Simple_MCP', 'activate']);
 register_deactivation_hook(__FILE__, ['Simple_MCP', 'deactivate']);

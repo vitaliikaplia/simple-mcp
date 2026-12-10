@@ -15,27 +15,51 @@ class Simple_MCP_Admin {
 
     const PER_PAGE = 10;
 
-    /** Вкладки сторінки: slug => назва; порядок = порядок вкладок, перша — типова */
-    const TABS = [
-        'connection' => 'Підключення',
-        'roles'      => 'Права',
-        'tools'      => 'Інструменти',
-        'oauth'      => 'OAuth',
-        'settings'   => 'Налаштування',
-        'log'        => 'Журнал',
-    ];
+    /** Вкладки сторінки: slug => назва (перекладена); порядок = порядок вкладок, перша — типова */
+    static function tabs() {
+        return [
+            'connection' => __('Connection', 'simple-mcp'),
+            'roles'      => __('Permissions', 'simple-mcp'),
+            'tools'      => __('Tools', 'simple-mcp'),
+            'oauth'      => 'OAuth',
+            'settings'   => __('Settings', 'simple-mcp'),
+            'log'        => __('Log', 'simple-mcp'),
+        ];
+    }
     /** Вкладки з формою: кожна зберігає лише свої поля */
     const FORM_TABS = ['roles', 'oauth', 'settings'];
     /** Старі якорі єдиної сторінки (закладки, документація) → вкладка */
     const ANCHOR_TABS = ['simple-mcp-log' => 'log', 'simple-mcp-oauth' => 'oauth', 'simple-mcp-abilities' => 'tools'];
 
     /** «Автоматичне прибирання → як часто»: ключі — Simple_MCP::HOUSEKEEPING_EVERY */
-    const HOUSEKEEPING_LABELS = ['hourly' => 'щогодини', 'twicedaily' => 'двічі на добу', 'daily' => 'щодня', 'weekly' => 'щотижня'];
+    static function housekeeping_labels() {
+        return [
+            'hourly'     => __('hourly', 'simple-mcp'),
+            'twicedaily' => __('twice a day', 'simple-mcp'),
+            'daily'      => __('daily', 'simple-mcp'),
+            'weekly'     => __('weekly', 'simple-mcp'),
+        ];
+    }
+
+    /**
+     * Перекладений текст із розміткою (<code>, <strong>, посилання на вкладки) — лише дозволені теги.
+     * Переклади наші, але так помилка в .po не зламає сторінку й не протягне скрипт.
+     */
+    static function html($s) {
+        return wp_kses((string) $s, [
+            'code'   => ['style' => true],
+            'strong' => [],
+            'em'     => [],
+            'br'     => [],
+            'a'      => ['href' => true],
+            'span'   => ['class' => true, 'style' => true, 'title' => true],
+        ]);
+    }
 
     /** Поточна вкладка: ?tab=…; без неї параметри журналу ведуть на «Журнал», інакше — перша */
     static function current_tab() {
         $tab = sanitize_key(wp_unslash((string) ($_GET['tab'] ?? '')));
-        if (isset(self::TABS[$tab])) return $tab;
+        if (isset(self::tabs()[$tab])) return $tab;
         foreach (['log_page', 'log_from', 'log_to', 'log_cleared'] as $k) {
             if (isset($_GET[$k])) return 'log';
         }
@@ -47,9 +71,11 @@ class Simple_MCP_Admin {
         return add_query_arg(array_merge(['page' => 'simple-mcp', 'tab' => $tab], $args), admin_url('options-general.php'));
     }
 
-    /** Посилання на вкладку для текстів сторінки: «<a>Права</a>» */
+    /** Посилання на вкладку для текстів сторінки: «<a>Права</a>» (лапки — з перекладу) */
     static function tab_link($tab) {
-        return '<a href="' . esc_url(self::tab_url($tab)) . '">«' . esc_html(self::TABS[$tab]) . '»</a>';
+        /* translators: %s: a tab name quoted in running text (“Permissions”) */
+        $label = sprintf(_x('“%s”', 'tab name in text', 'simple-mcp'), self::tabs()[$tab]);
+        return '<a href="' . esc_url(self::tab_url($tab)) . '">' . esc_html($label) . '</a>';
     }
 
     static function init() {
@@ -74,7 +100,7 @@ class Simple_MCP_Admin {
     /** «Налаштування» біля Деактивувати на сторінці Плагіни — лише для адмінів. */
     static function action_links($links) {
         if (!current_user_can('manage_options')) return $links;
-        $settings = '<a href="' . esc_url(admin_url('options-general.php?page=simple-mcp')) . '">' . esc_html__('Налаштування') . '</a>';
+        $settings = '<a href="' . esc_url(admin_url('options-general.php?page=simple-mcp')) . '">' . esc_html__('Settings', 'simple-mcp') . '</a>';
         array_unshift($links, $settings);
         return $links;
     }
@@ -82,13 +108,13 @@ class Simple_MCP_Admin {
     /** Рядки матриці прав: perm => [назва, підпис]. Порядок = порядок рядків. */
     static function perm_rows() {
         return [
-            'mcp'        => ['MCP-доступ (ядро контенту)', 'get/update_post · find_posts · set_post_terms · revision_list / revision_restore · acf_get/acf_update · upload_* · cache_flush. Вимкнено — роль взагалі не має доступу до MCP.'],
-            'blocks'     => ['Блоки', 'block_get / list_block_fields / block_update / block_batch / insert / move / remove / replace'],
-            'wploc'      => ['Мультимовність', 'wploc_get_translations / link / create; з WP-LOC 1.13.1 і «Інструментами плагінів і теми» — замість них wp-loc-get-translations / link / create. Вимкнено — інструментів перекладів немає жодних.'],
-            'content'    => ['Контент і дискавері', 'create_post / render_post / safe_delete / describe_site · term_list / term_create / term_update'],
-            'abilities'  => ['Інструменти плагінів і теми', 'WordPress Abilities, які інші плагіни й тема позначили для MCP (meta.mcp.public). Права кожного інструмента перевіряє сам плагін — нативними правами WordPress.'],
-            'wp_cli'     => ['wp_cli (god-mode)', 'Прямий WP-CLI. WP-CLI не перевіряє ролі (повний доступ до БД) — тому лише для ролей з manage_options.'],
-            'server_ops' => ['Серверні операції', 'wp-config + plugin/theme install/update/delete через wp_cli. Діє лише разом з увімкненим wp_cli.'],
+            'mcp'        => [__('MCP access (content core)', 'simple-mcp'), 'get/update_post · find_posts · set_post_terms · revision_list / revision_restore · acf_get/acf_update · upload_* · cache_flush. ' . __('Off: the role has no MCP access at all.', 'simple-mcp')],
+            'blocks'     => [__('Blocks', 'simple-mcp'), 'block_get / list_block_fields / block_update / block_batch / insert / move / remove / replace'],
+            'wploc'      => [__('Multilingual', 'simple-mcp'), __('wploc_get_translations / link / create; with WP-LOC 1.13.1 and “Plugin and theme tools”, wp-loc-get-translations / link / create instead. Off: no translation tools at all.', 'simple-mcp')],
+            'content'    => [__('Content and discovery', 'simple-mcp'), 'create_post / render_post / safe_delete / describe_site · term_list / term_create / term_update'],
+            'abilities'  => [__('Plugin and theme tools', 'simple-mcp'), __('WordPress Abilities that other plugins and the theme marked for MCP (meta.mcp.public). Each tool\'s permissions are checked by its own plugin, with native WordPress capabilities.', 'simple-mcp')],
+            'wp_cli'     => ['wp_cli (god-mode)', __('Direct WP-CLI. WP-CLI does not check roles (full database access), so only for roles with manage_options.', 'simple-mcp')],
+            'server_ops' => [__('Server operations', 'simple-mcp'), __('wp-config + plugin/theme install/update/delete via wp_cli. Works only together with wp_cli.', 'simple-mcp')],
         ];
     }
 
@@ -198,9 +224,9 @@ class Simple_MCP_Admin {
     static function bin_source_label($kind) {
         if (!method_exists('Simple_MCP', 'bin_source')) return '';
         switch (Simple_MCP::bin_source($kind)) {
-            case 'constant': return 'константа wp-config';
-            case 'option':   return 'налаштування';
-            default:         return 'автовизначення';
+            case 'constant': return __('wp-config constant', 'simple-mcp');
+            case 'option':   return __('settings', 'simple-mcp');
+            default:         return __('auto-detected', 'simple-mcp');
         }
     }
 
@@ -215,9 +241,9 @@ class Simple_MCP_Admin {
     /** Блок «Інструменти плагінів і теми»: які WordPress Abilities бачить агент і чому інші приховані */
     static function render_abilities() {
         ?>
-        <h2 id="simple-mcp-abilities">Інструменти плагінів і теми</h2>
+        <h2 id="simple-mcp-abilities"><?php esc_html_e('Plugin and theme tools', 'simple-mcp'); ?></h2>
         <?php if (!Simple_MCP_Tools_Abilities::available()): ?>
-            <p class="description">Abilities API з'явився у WordPress 6.9 — на цьому сайті його немає, тож інструментів інших плагінів агент не бачить.</p>
+            <p class="description"><?php esc_html_e('The Abilities API arrived in WordPress 6.9. This site does not have it, so the agent sees no tools of other plugins.', 'simple-mcp'); ?></p>
             <?php return; endif;
         $scan = Simple_MCP_Tools_Abilities::scan();
         if (Simple_MCP::opt('abilities_default_off')):
@@ -226,22 +252,24 @@ class Simple_MCP_Admin {
                 if (!empty(Simple_MCP::role_perms($slug)['abilities'])) $on[] = translate_user_role(wp_roles()->roles[$slug]['name']);
             }
             if (!$on): ?>
-                <div class="notice notice-info inline" style="max-width:820px"><p>Сайт оновлено з версії до <?php echo esc_html(Simple_MCP::ABILITIES_SINCE); ?>, тож інструменти плагінів і теми тут вимкнені для всіх ролей — агент бачить рівно те, що й до оновлення. Щоб їх показати, увімкни рядок «Інструменти плагінів і теми» на вкладці <?php echo self::tab_link('roles'); ?>.</p></div>
+                <div class="notice notice-info inline" style="max-width:820px"><p><?php
+                    /* translators: 1: a plugin version (2.7.1), 2: link to the Permissions tab */
+                    echo self::html(sprintf(__('This site was updated from a version before %1$s, so plugin and theme tools are off for every role here: the agent sees exactly what it saw before the update. To show them, turn on the “Plugin and theme tools” row on the %2$s tab.', 'simple-mcp'),
+                        esc_html(Simple_MCP::ABILITIES_SINCE), self::tab_link('roles'))); ?></p></div>
             <?php endif;
         endif;
         ?>
-        <p class="description" style="max-width:820px">
-            Інші плагіни й тема додають агенту свої інструменти як <strong>WordPress Abilities</strong> (<code>wp_register_ability</code>) з позначкою
-            <code>'meta' =&gt; ['mcp' =&gt; ['public' =&gt; true]]</code> (або <code>'public' =&gt; true</code>) — так само, як для офіційного WordPress MCP Adapter.
-            Агент бачить їх, якщо роль має «Інструменти плагінів і теми» на вкладці <?php echo self::tab_link('roles'); ?>; права кожного виклику перевіряє сам плагін, а журнал і ліміти — Simple MCP.
-        </p>
+        <p class="description" style="max-width:820px"><?php
+            /* translators: 1: <code>'meta' => ['mcp' => ['public' => true]]</code>, 2: <code>'public' => true</code>, 3: link to the Permissions tab */
+            echo self::html(sprintf(__('Other plugins and the theme give the agent their tools as <strong>WordPress Abilities</strong> (<code>wp_register_ability</code>) marked %1$s (or %2$s), the same way as for the official WordPress MCP Adapter. The agent sees them if the role has “Plugin and theme tools” on the %3$s tab; the plugin itself checks the permissions of every call, Simple MCP keeps the log and the limits.', 'simple-mcp'),
+                "<code>'meta' =&gt; ['mcp' =&gt; ['public' =&gt; true]]</code>", "<code>'public' =&gt; true</code>", self::tab_link('roles'))); ?></p>
         <?php if ($scan['tools']): ?>
             <table class="widefat striped" style="max-width:980px">
-                <thead><tr><th>Інструмент для агента</th><th>Ability</th><th>Що робить</th><th>Вид</th></tr></thead>
+                <thead><tr><th><?php esc_html_e('Agent tool', 'simple-mcp'); ?></th><th>Ability</th><th><?php esc_html_e('What it does', 'simple-mcp'); ?></th><th><?php esc_html_e('Kind', 'simple-mcp'); ?></th></tr></thead>
                 <tbody>
                 <?php foreach ($scan['tools'] as $tool => $ability):
                     $ann  = Simple_MCP_Tools_Abilities::annotations((array) $ability->get_meta());
-                    $kind = $ann['readOnlyHint'] ? 'лише читання' : ($ann['destructiveHint'] ? 'змінює (може видаляти)' : 'змінює');
+                    $kind = $ann['readOnlyHint'] ? __('read-only', 'simple-mcp') : ($ann['destructiveHint'] ? __('changes data (may delete)', 'simple-mcp') : __('changes data', 'simple-mcp'));
                 ?>
                     <tr>
                         <td><code><?php echo esc_html($tool); ?></code></td>
@@ -249,18 +277,22 @@ class Simple_MCP_Admin {
                         <td><?php echo esc_html($ability->get_label()); ?><?php
                             $need = Simple_MCP_Tools_Abilities::required_perm($ability->get_name());
                             $rows = self::perm_rows();
-                            if ($need !== null && isset($rows[$need])): ?><br><span class="description">потрібен ще рядок «<?php echo esc_html($rows[$need][0]); ?>»</span><?php endif; ?></td>
+                            if ($need !== null && isset($rows[$need])): ?><br><span class="description"><?php
+                                /* translators: %s: a row of the permissions matrix (Multilingual) */
+                                echo esc_html(sprintf(__('also needs the “%s” row', 'simple-mcp'), $rows[$need][0])); ?></span><?php endif; ?></td>
                         <td><?php echo esc_html($kind); ?></td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>
             </table>
         <?php else: ?>
-            <p class="description">Жоден плагін чи тема ще не позначили свої abilities для MCP.</p>
+            <p class="description"><?php esc_html_e('No plugin or theme has marked its abilities for MCP yet.', 'simple-mcp'); ?></p>
         <?php endif; ?>
         <?php if ($scan['hidden']): ?>
             <details style="margin-top:8px;max-width:980px">
-                <summary style="cursor:pointer">Не показуються агенту: <?php echo (int) count($scan['hidden']); ?></summary>
+                <summary style="cursor:pointer"><?php
+                    /* translators: %d: number of abilities */
+                    echo esc_html(sprintf(__('Not shown to the agent: %d', 'simple-mcp'), count($scan['hidden']))); ?></summary>
                 <ul style="margin:6px 0 0 18px;list-style:disc">
                     <?php foreach ($scan['hidden'] as $name => $why): ?>
                         <li><code><?php echo esc_html($name); ?></code> — <?php echo esc_html($why); ?></li>
@@ -275,17 +307,17 @@ class Simple_MCP_Admin {
         $on    = !empty($o['oauth_enabled']);
         $known = [];
         foreach (Simple_MCP_OAuth::known_hosts() as $host => $info) {
-            $known[] = (is_array($info) ? $info[0] : $info) . ' (' . $host . (is_array($info) && !empty($info[1]) ? ' і піддомени' : '') . ')';
+            $known[] = is_array($info) && !empty($info[1])
+                /* translators: 1: an agent (ChatGPT), 2: its host (chatgpt.com) */
+                ? sprintf(__('%1$s (%2$s and subdomains)', 'simple-mcp'), $info[0], $host)
+                : (is_array($info) ? $info[0] : $info) . ' (' . $host . ')';
         }
         $conns = $on ? Simple_MCP_OAuth::connections() : [];
         ?>
-        <h2 id="simple-mcp-oauth">Підключення агентів через OAuth</h2>
-        <p class="description" style="max-width:820px">
-            ChatGPT, Claude, Gemini, Codex чи Claude Code підключаються <strong>без ключа</strong>: агенту дають лише адресу
-            ендпоінта, він сам відкриває вхід WordPress, людина тисне «Дозволити». Підключення стає іменованим ключем
-            цього користувача (з позначкою «OAuth») і діє рівно з правами його ролі (вкладка <?php echo self::tab_link('roles'); ?>);
-            відкликається нижче або в профілі. Персональні ключі працюють як і раніше, незалежно від цього перемикача.
-        </p>
+        <h2 id="simple-mcp-oauth"><?php esc_html_e('Connecting agents with OAuth', 'simple-mcp'); ?></h2>
+        <p class="description" style="max-width:820px"><?php
+            /* translators: %s: link to the Permissions tab */
+            echo self::html(sprintf(__('ChatGPT, Claude, Gemini, Codex or Claude Code connect <strong>without a key</strong>: the agent gets only the endpoint address, opens the WordPress login itself, and the person clicks “Allow”. The connection becomes a named key of that user (marked “OAuth”) and has exactly the permissions of their role (%s tab); revoke it below or in the profile. Personal keys keep working regardless of this switch.', 'simple-mcp'), self::tab_link('roles'))); ?></p>
         <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
         <?php wp_nonce_field('simple_mcp_save'); ?>
         <input type="hidden" name="action" value="simple_mcp_save">
@@ -293,37 +325,42 @@ class Simple_MCP_Admin {
         <table class="form-table" role="presentation">
             <tr>
                 <th scope="row">OAuth</th>
-                <td><label><input type="checkbox" name="oauth_enabled" value="1" <?php checked($on); ?>> дозволити підключення агентів через OAuth</label>
-                    <p class="description">Вимкнено — адреси OAuth відповідають як звичайні неіснуючі сторінки, а вже видані OAuth-токени перестають діяти (підключення й ключі лишаються).</p>
+                <td><label><input type="checkbox" name="oauth_enabled" value="1" <?php checked($on); ?>> <?php esc_html_e('allow agents to connect with OAuth', 'simple-mcp'); ?></label>
+                    <p class="description"><?php esc_html_e('Off: the OAuth addresses answer like ordinary missing pages, and OAuth tokens already issued stop working (connections and keys stay).', 'simple-mcp'); ?></p>
                     <?php if ($on): ?>
-                        <p class="description">Адреса для агента: <code style="user-select:all"><?php echo esc_html($endpoint); ?></code> ·
-                            метадані: <code><?php echo esc_html(Simple_MCP_OAuth::resource_metadata_url()); ?></code>,
-                            <code><?php echo esc_html(home_url('/.well-known/oauth-authorization-server')); ?></code></p>
+                        <p class="description"><?php
+                            /* translators: 1: the endpoint address, 2 and 3: OAuth metadata addresses */
+                            echo self::html(sprintf(__('Address for the agent: %1$s · metadata: %2$s, %3$s', 'simple-mcp'),
+                                '<code style="user-select:all">' . esc_html($endpoint) . '</code>',
+                                '<code>' . esc_html(Simple_MCP_OAuth::resource_metadata_url()) . '</code>',
+                                '<code>' . esc_html(home_url('/.well-known/oauth-authorization-server')) . '</code>')); ?></p>
                     <?php endif; ?>
                 </td>
             </tr>
             <tr>
-                <th scope="row">WP-CLI для OAuth</th>
-                <td><label><input type="checkbox" name="oauth_wp_cli" value="1" <?php checked(!empty($o['oauth_wp_cli'])); ?>> OAuth-підключення отримують <code>wp_cli</code> (і серверні операції), якщо їх дозволяє роль користувача</label>
-                    <p class="description">WP-CLI підпорядковується ролі (лише ролі з <code>manage_options</code>, вкладка <?php echo self::tab_link('roles'); ?>). Зніміть, щоб жодне OAuth-підключення не мало WP-CLI — ключі це не зачіпає.</p></td>
+                <th scope="row"><?php esc_html_e('WP-CLI for OAuth', 'simple-mcp'); ?></th>
+                <td><label><input type="checkbox" name="oauth_wp_cli" value="1" <?php checked(!empty($o['oauth_wp_cli'])); ?>> <?php echo self::html(__('OAuth connections get <code>wp_cli</code> (and server operations) if the user\'s role allows them', 'simple-mcp')); ?></label>
+                    <p class="description"><?php
+                        /* translators: %s: link to the Permissions tab */
+                        echo self::html(sprintf(__('WP-CLI follows the role (only roles with <code>manage_options</code>, %s tab). Untick it so that no OAuth connection has WP-CLI; keys are not affected.', 'simple-mcp'), self::tab_link('roles'))); ?></p></td>
             </tr>
             <tr>
-                <th scope="row">Адреси повернення</th>
-                <td><label><input type="checkbox" name="oauth_any_redirect" value="1" <?php checked(!empty($o['oauth_any_redirect'])); ?>> дозволити будь-які адреси (не лише відомих агентів)</label>
-                    <p class="description">Типово код згоди віддається лише відомим агентам: <?php echo esc_html(implode(', ', $known)); ?>,
-                        а також застосункам на комп'ютері людини (loopback <code>http://127.0.0.1:порт</code> — Codex, Claude Code; власні схеми на кшталт <code>cursor://</code>).
-                        Будь-які адреси — для інших клієнтів; на екрані згоди людина бачить, куди піде відповідь.</p></td>
+                <th scope="row"><?php esc_html_e('Redirect addresses', 'simple-mcp'); ?></th>
+                <td><label><input type="checkbox" name="oauth_any_redirect" value="1" <?php checked(!empty($o['oauth_any_redirect'])); ?>> <?php esc_html_e('allow any address (not only known agents)', 'simple-mcp'); ?></label>
+                    <p class="description"><?php
+                        /* translators: %s: list of known agents with their hosts */
+                        echo self::html(sprintf(__('By default the consent code goes only to known agents: %s, and to apps on the person\'s computer (loopback <code>http://127.0.0.1:port</code> for Codex and Claude Code; custom schemes such as <code>cursor://</code>). Any address is for other clients; the consent screen shows the person where the answer goes.', 'simple-mcp'), esc_html(implode(', ', $known)))); ?></p></td>
             </tr>
         </table>
-        <?php submit_button('Зберегти'); ?>
+        <?php submit_button(__('Save', 'simple-mcp')); ?>
         </form>
         <?php if ($on): ?>
-            <h3 style="margin-top:4px">Підключені агенти</h3>
+            <h3 style="margin-top:4px"><?php esc_html_e('Connected agents', 'simple-mcp'); ?></h3>
             <?php if (!$conns): ?>
-                <p class="description">Жодного агента ще не підключено.</p>
+                <p class="description"><?php esc_html_e('No agent is connected yet.', 'simple-mcp'); ?></p>
             <?php else: ?>
                 <table class="widefat striped" style="max-width:980px">
-                    <thead><tr><th>Агент</th><th>Користувач</th><th>Куди відповідає</th><th>Підключено</th><th>Останній виклик</th><th></th></tr></thead>
+                    <thead><tr><th><?php esc_html_e('Agent', 'simple-mcp'); ?></th><th><?php esc_html_e('User', 'simple-mcp'); ?></th><th><?php esc_html_e('Answers to', 'simple-mcp'); ?></th><th><?php esc_html_e('Connected', 'simple-mcp'); ?></th><th><?php esc_html_e('Last call', 'simple-mcp'); ?></th><th></th></tr></thead>
                     <tbody>
                     <?php foreach ($conns as $c):
                         $revoke = add_query_arg([
@@ -341,16 +378,20 @@ class Simple_MCP_Admin {
                                 echo $edit ? '<a href="' . esc_url($edit . '#simple-mcp') . '">' . esc_html($login) . '</a>' : esc_html($login); ?></td>
                             <td><code><?php echo esc_html($c['host'] ?: '—'); ?></code></td>
                             <td><?php echo esc_html(Simple_MCP_User_Keys::fmt_time($c['created']) ?: '—'); ?></td>
-                            <td><?php echo $c['last_used'] ? esc_html(Simple_MCP_User_Keys::fmt_time($c['last_used'])) . ($c['last_ip'] !== '' ? '<br><span class="description">' . esc_html($c['last_ip']) . '</span>' : '') : '<span class="description">ще ні</span>'; ?></td>
+                            <td><?php echo $c['last_used'] ? esc_html(Simple_MCP_User_Keys::fmt_time($c['last_used'])) . ($c['last_ip'] !== '' ? '<br><span class="description">' . esc_html($c['last_ip']) . '</span>' : '') : '<span class="description">' . esc_html__('not yet', 'simple-mcp') . '</span>'; ?></td>
                             <td style="text-align:right"><a class="button button-link-delete" href="<?php echo esc_url($revoke); ?>"
-                                   onclick="return confirm(<?php echo esc_attr(wp_json_encode('Відкликати підключення «' . $c['name'] . '»? Агент одразу втратить доступ.')); ?>)">Відкликати</a></td>
+                                   onclick="return confirm(<?php
+                                       /* translators: %s: name of an agent connection */
+                                       echo esc_attr(wp_json_encode(sprintf(__('Revoke the connection “%s”? The agent loses access at once.', 'simple-mcp'), $c['name']))); ?>)"><?php
+                                   esc_html_e('Revoke', 'simple-mcp'); ?></a></td>
                         </tr>
                     <?php endforeach; ?>
                     </tbody>
                 </table>
             <?php endif; ?>
-            <p class="description" style="max-width:820px">Якщо хмарний агент пише «Couldn't reach» чи бачить 429, а на вкладці <?php echo self::tab_link('log'); ?> немає рядка відмови — перевірте захист хостингу:
-                блокування User-Agent <code>Claude-User</code> / <code>ClaudeBot</code> (403) і перевірку «підозрілих IP» через JS/Captcha (429) треба вимкнути для цього сайту.</p>
+            <p class="description" style="max-width:820px"><?php
+                /* translators: %s: link to the Log tab */
+                echo self::html(sprintf(__('If a cloud agent says “Couldn\'t reach” or gets 429 while the %s tab has no refusal row, check the hosting protection: blocking the User-Agent <code>Claude-User</code> / <code>ClaudeBot</code> (403) and the JS/Captcha check of “suspicious IPs” (429) must be off for this site.', 'simple-mcp'), self::tab_link('log'))); ?></p>
         <?php endif;
     }
 
@@ -378,25 +419,26 @@ class Simple_MCP_Admin {
             <h1>Simple MCP</h1>
 
             <?php if (isset($_GET['saved'])): ?>
-                <div class="notice notice-success is-dismissible"><p>Збережено.</p></div>
+                <div class="notice notice-success is-dismissible"><p><?php esc_html_e('Saved.', 'simple-mcp'); ?></p></div>
             <?php endif; ?>
             <?php if (isset($_GET['revoked'])): ?>
-                <div class="notice notice-success is-dismissible"><p>Підключення відкликано — агент більше не має доступу.</p></div>
+                <div class="notice notice-success is-dismissible"><p><?php esc_html_e('Connection revoked: the agent no longer has access.', 'simple-mcp'); ?></p></div>
             <?php endif; ?>
             <?php if ($rejected): ?>
-                <div class="notice notice-error is-dismissible"><p>Не збережено невалідний шлях:
-                    <?php echo esc_html(implode(', ', array_map(function ($k) { return $k === 'php_bin' ? 'php (CLI)' : 'wp'; }, $rejected))); ?>.
-                    Потрібен абсолютний шлях до файлу з іменем php/php8.x (CLI-php) або wp/wp-cli.phar (WP-CLI), який існує й запускається від імені веб-сервера — попереднє значення лишилось.</p></div>
+                <div class="notice notice-error is-dismissible"><p><?php
+                    /* translators: %s: the rejected settings (wp, php (CLI)) */
+                    echo esc_html(sprintf(__('An invalid path was not saved: %s. It needs an absolute path to a file named php/php8.x (CLI PHP) or wp/wp-cli.phar (WP-CLI) that exists and runs as the web server user; the previous value stays.', 'simple-mcp'),
+                        implode(', ', array_map(function ($k) { return $k === 'php_bin' ? 'php (CLI)' : 'wp'; }, $rejected)))); ?></p></div>
             <?php endif; ?>
 
-            <nav class="nav-tab-wrapper wp-clearfix" aria-label="Розділи Simple MCP" style="margin-bottom:12px">
-                <?php foreach (self::TABS as $slug => $label): ?>
+            <nav class="nav-tab-wrapper wp-clearfix" aria-label="<?php esc_attr_e('Simple MCP sections', 'simple-mcp'); ?>" style="margin-bottom:12px">
+                <?php foreach (self::tabs() as $slug => $label): ?>
                     <a href="<?php echo esc_url(self::tab_url($slug)); ?>" class="nav-tab<?php echo $slug === $tab ? ' nav-tab-active' : ''; ?>"<?php echo $slug === $tab ? ' aria-current="page"' : ''; ?>><?php echo esc_html($label); ?></a>
                 <?php endforeach; ?>
             </nav>
             <?php if (!isset($_GET['tab'])): ?>
                 <script>
-                    // Старі посилання на якорі єдиної сторінки (…&page=simple-mcp#simple-mcp-log) → відповідна вкладка
+                    <?php // Старі посилання на якорі єдиної сторінки (…&page=simple-mcp#simple-mcp-log) → відповідна вкладка ?>
                     (function () {
                         var map = <?php echo wp_json_encode(self::ANCHOR_TABS); ?>, tab = map[location.hash.replace('#', '')];
                         if (tab) location.replace(<?php echo wp_json_encode(self::tab_url('__TAB__')); ?>.replace('__TAB__', tab));
@@ -422,32 +464,38 @@ class Simple_MCP_Admin {
     static function render_connection($endpoint) {
         $insecure = defined('SIMPLE_MCP_ALLOW_INSECURE') && SIMPLE_MCP_ALLOW_INSECURE;
         ?>
-        <h2>Підключення</h2>
+        <h2><?php esc_html_e('Connection', 'simple-mcp'); ?></h2>
         <table class="form-table" role="presentation">
             <tr>
-                <th scope="row">Ендпоінт</th>
+                <th scope="row"><?php esc_html_e('Endpoint', 'simple-mcp'); ?></th>
                 <td><code style="user-select:all"><?php echo esc_html($endpoint); ?></code>
                     <?php if ($insecure): ?>
-                        <p style="color:#b32d2e">⚠ Перевірку HTTPS вимкнено константою <code>SIMPLE_MCP_ALLOW_INSECURE</code> — ключі можуть передаватися відкритим текстом. Лише для локальної розробки, ніколи на продакшені.</p>
+                        <p style="color:#b32d2e">⚠ <?php echo self::html(__('The HTTPS check is off with the <code>SIMPLE_MCP_ALLOW_INSECURE</code> constant: keys may travel in plain text. For local development only, never in production.', 'simple-mcp')); ?></p>
                     <?php elseif (!Simple_MCP_Auth::request_is_https()): ?>
-                        <p style="color:#b32d2e">⚠ Цей запит прийшов не по HTTPS — ендпоінт відповідатиме «Потрібен HTTPS». За TLS-проксі (Cloudflare, балансувальник) додай його адреси в константу <code>SIMPLE_MCP_TRUSTED_PROXIES</code> (тоді враховується <code>X-Forwarded-Proto</code>); <code>SIMPLE_MCP_ALLOW_INSECURE</code> — лише для локалки.</p>
+                        <p style="color:#b32d2e">⚠ <?php echo self::html(__('This request did not come over HTTPS, so the endpoint will refuse such requests (HTTPS required). Behind a TLS proxy (Cloudflare, a load balancer) add its addresses to the <code>SIMPLE_MCP_TRUSTED_PROXIES</code> constant (then <code>X-Forwarded-Proto</code> counts); <code>SIMPLE_MCP_ALLOW_INSECURE</code> is for local development only.', 'simple-mcp')); ?></p>
                     <?php endif; ?>
-                    <p class="description">Транспорт — Streamable HTTP, лише POST (GET → 405, без SSE). Перевірка зв'язку — JSON-RPC <code>ping</code>.
-                        Шлях змінюється на вкладці <?php echo self::tab_link('settings'); ?>, підключення без ключа — на вкладці <?php echo self::tab_link('oauth'); ?>.</p>
+                    <p class="description"><?php
+                        /* translators: 1: link to the Settings tab, 2: link to the OAuth tab */
+                        echo self::html(sprintf(__('Transport: Streamable HTTP, POST only (GET → 405, no SSE). Connection check: JSON-RPC <code>ping</code>. The path is changed on the %1$s tab, connecting without a key on the %2$s tab.', 'simple-mcp'), self::tab_link('settings'), self::tab_link('oauth'))); ?></p>
                 </td>
             </tr>
             <tr>
-                <th scope="row">Ключ доступу</th>
+                <th scope="row"><?php esc_html_e('Access key', 'simple-mcp'); ?></th>
                 <td>
                     <div style="border:1px solid #72aee6;background:#f0f6fc;border-radius:4px;padding:12px 16px;max-width:640px">
-                        <p style="margin:0 0 8px"><strong>🔑 Ключі доступу — персональні.</strong>
-                            Ключ керування WordPress по MCP прив'язаний до конкретного користувача і його ролі.
-                            Ключі генеруються в налаштуваннях профілю: до <?php echo (int) Simple_MCP_Auth::MAX_KEYS; ?> іменованих ключів на користувача (окремий для кожного пристрою чи клієнта), кожен відкликається окремо.</p>
+                        <p style="margin:0 0 8px"><strong>🔑 <?php esc_html_e('Access keys are personal.', 'simple-mcp'); ?></strong>
+                            <?php
+                            /* translators: %d: the most keys a user may have */
+                            echo esc_html(sprintf(_n('A key to manage WordPress over MCP belongs to one user and their role. Keys are generated in the profile settings: up to %d named key per user (one per device or client), each revoked separately.',
+                                'A key to manage WordPress over MCP belongs to one user and their role. Keys are generated in the profile settings: up to %d named keys per user (one per device or client), each revoked separately.',
+                                Simple_MCP_Auth::MAX_KEYS, 'simple-mcp'), Simple_MCP_Auth::MAX_KEYS)); ?></p>
                         <p style="margin:0 0 8px">
-                            <a class="button button-primary" href="<?php echo esc_url(admin_url('profile.php') . '#simple-mcp'); ?>">Мій профіль → MCP-ключ</a>
-                            <a class="button" style="margin-left:6px" href="<?php echo esc_url(admin_url('users.php')); ?>">Користувачі (ключі інших)</a>
+                            <a class="button button-primary" href="<?php echo esc_url(admin_url('profile.php') . '#simple-mcp'); ?>"><?php esc_html_e('My profile → MCP key', 'simple-mcp'); ?></a>
+                            <a class="button" style="margin-left:6px" href="<?php echo esc_url(admin_url('users.php')); ?>"><?php esc_html_e('Users (other people\'s keys)', 'simple-mcp'); ?></a>
                         </p>
-                        <p class="description" style="margin:0">Адміністратор може згенерувати чи відкликати ключ будь-якого користувача на екрані редагування цього користувача — у ключі зберігається, хто його створив, а генерація й відкликання пишуться на вкладку <?php echo self::tab_link('log'); ?>. Що може ключ — визначає роль користувача і вкладка <?php echo self::tab_link('roles'); ?>.</p>
+                        <p class="description" style="margin:0"><?php
+                            /* translators: 1: link to the Log tab, 2: link to the Permissions tab */
+                            echo self::html(sprintf(__('An administrator can generate or revoke any user\'s key on that user\'s edit screen: the key records who created it, and generating and revoking are written to the %1$s tab. What a key can do is set by the user\'s role and the %2$s tab.', 'simple-mcp'), self::tab_link('log'), self::tab_link('roles'))); ?></p>
                     </div>
                 </td>
             </tr>
@@ -466,24 +514,21 @@ class Simple_MCP_Admin {
             <input type="hidden" name="action" value="simple_mcp_save">
             <input type="hidden" name="tab" value="roles">
 
-            <h2>Права ролей</h2>
+            <h2><?php esc_html_e('Role permissions', 'simple-mcp'); ?></h2>
             <p class="description" style="max-width:820px">
-                Кожен персональний ключ діє в межах ролі свого користувача: дозволені тут групи інструментів
-                визначають, що видно в <code>tools/list</code>, а всередині кожен виклик додатково перевіряє
-                <strong>нативні WordPress-права</strong> (автор не відредагує чужий пост, публікація вимагає
-                <code>publish_posts</code>, опції — <code>manage_options</code> тощо).
-                <code>wp_cli</code> і серверні операції доступні лише ролям з <code>manage_options</code> —
-                WP-CLI не перевіряє ролі, тож для інших це була б ескалація привілеїв.
+                <?php echo self::html(__('Each personal key works within its user\'s role: the tool groups allowed here decide what shows in <code>tools/list</code>, and inside, every call also checks <strong>native WordPress capabilities</strong> (an author cannot edit someone else\'s post, publishing needs <code>publish_posts</code>, options need <code>manage_options</code>, and so on). <code>wp_cli</code> and server operations are available only to roles with <code>manage_options</code>: WP-CLI does not check roles, so for others it would be privilege escalation.', 'simple-mcp')); ?>
                 <?php if ($ml): ?>
-                    <span style="margin-left:4px;padding:2px 9px;border-radius:10px;background:#e6f4ea;color:#137333;font-weight:600;font-size:12px">● Мультимовність: <?php echo esc_html($ml === 'wp-loc' ? 'WP-LOC' : 'WPML'); ?></span>
+                    <span style="margin-left:4px;padding:2px 9px;border-radius:10px;background:#e6f4ea;color:#137333;font-weight:600;font-size:12px">● <?php
+                        /* translators: %s: the multilingual plugin (WP-LOC, WPML) */
+                        echo esc_html(sprintf(__('Multilingual: %s', 'simple-mcp'), $ml === 'wp-loc' ? 'WP-LOC' : 'WPML')); ?></span>
                 <?php else: ?>
-                    <span style="margin-left:4px;padding:2px 9px;border-radius:10px;background:#fce8e6;color:#c5221f;font-weight:600;font-size:12px">● Мультимовність не виявлена — група прихована для всіх</span>
+                    <span style="margin-left:4px;padding:2px 9px;border-radius:10px;background:#fce8e6;color:#c5221f;font-weight:600;font-size:12px">● <?php esc_html_e('No multilingual plugin found: the group is hidden for everyone', 'simple-mcp'); ?></span>
                 <?php endif; ?>
             </p>
             <table class="widefat striped" style="max-width:980px">
                 <thead>
                     <tr>
-                        <th style="width:34%">Дозвіл</th>
+                        <th style="width:34%"><?php esc_html_e('Permission', 'simple-mcp'); ?></th>
                         <?php foreach ($wp_roles as $slug => $info): ?>
                             <th style="text-align:center">
                                 <?php echo esc_html(translate_user_role($info['name'])); ?><br>
@@ -499,7 +544,9 @@ class Simple_MCP_Admin {
                             <strong><?php echo esc_html($label); ?></strong>
                             <p class="description" style="margin:2px 0 0;font-size:12px"><?php echo esc_html($hint); ?></p>
                             <?php if ($perm === 'abilities'): ?>
-                                <p class="description" style="margin:2px 0 0;font-size:12px">Які саме — на вкладці <?php echo self::tab_link('tools'); ?>.</p>
+                                <p class="description" style="margin:2px 0 0;font-size:12px"><?php
+                                    /* translators: %s: link to the Tools tab */
+                                    echo self::html(sprintf(__('Which ones: see the %s tab.', 'simple-mcp'), self::tab_link('tools'))); ?></p>
                             <?php endif; ?>
                         </td>
                         <?php foreach ($wp_roles as $slug => $info):
@@ -509,19 +556,19 @@ class Simple_MCP_Admin {
                             $title    = '';
                             if (in_array($perm, ['wp_cli', 'server_ops'], true) && !$godmode) {
                                 $disabled = true;
-                                $title    = 'Недоступно: роль не має manage_options (захист від ескалації привілеїв)';
+                                $title    = __('Unavailable: the role lacks manage_options (protection against privilege escalation)', 'simple-mcp');
                             }
                             if ($perm === 'wploc' && !$ml) {
                                 $disabled = true;
-                                $title    = 'Немає активної системи багатомовності (WP-LOC / WPML)';
+                                $title    = __('No active multilingual plugin (WP-LOC / WPML)', 'simple-mcp');
                             }
                             if ($perm === 'abilities' && !Simple_MCP_Tools_Abilities::available()) {
                                 $disabled = true;
-                                $title    = 'Abilities API з\'явився у WordPress 6.9 — на цьому сайті його немає';
+                                $title    = __('The Abilities API arrived in WordPress 6.9. This site does not have it.', 'simple-mcp');
                             }
                             if ($perm === 'server_ops' && $ops_lock && !$disabled) {
                                 $disabled = true;
-                                $title    = 'Заблоковано: у wp-config задано DISALLOW_FILE_MODS';
+                                $title    = __('Locked: DISALLOW_FILE_MODS is set in wp-config', 'simple-mcp');
                             }
                             $checked = !$disabled && !empty($raw[$perm]);
                             if ($perm === 'wploc' && !$ml) $checked = false; // приховано — не показуємо як активне
@@ -538,8 +585,8 @@ class Simple_MCP_Admin {
                 <?php endforeach; ?>
                 </tbody>
             </table>
-            <p class="description">Кастомні ролі підтягуються автоматично. Нова роль за замовчуванням без MCP-доступу — увімкни свідомо. Якщо в користувача кілька ролей, його дозволи = об'єднання дозволів цих ролей.</p>
-            <?php submit_button('Зберегти'); ?>
+            <p class="description"><?php esc_html_e('Custom roles appear automatically. A new role has no MCP access by default: turn it on deliberately. If a user has several roles, their permissions are the union of those roles\' permissions.', 'simple-mcp'); ?></p>
+            <?php submit_button(__('Save', 'simple-mcp')); ?>
         </form>
         <?php
     }
@@ -553,69 +600,80 @@ class Simple_MCP_Admin {
             <input type="hidden" name="action" value="simple_mcp_save">
             <input type="hidden" name="tab" value="settings">
 
-            <h2>Налаштування</h2>
+            <h2><?php esc_html_e('Settings', 'simple-mcp'); ?></h2>
             <table class="form-table" role="presentation">
                 <tr>
-                    <th scope="row">Увімкнено</th>
-                    <td><label><input type="checkbox" name="enabled" value="1" <?php checked($o['enabled']); ?>> сервер MCP активний</label></td>
+                    <th scope="row"><?php esc_html_e('Enabled', 'simple-mcp'); ?></th>
+                    <td><label><input type="checkbox" name="enabled" value="1" <?php checked($o['enabled']); ?>> <?php esc_html_e('the MCP server is active', 'simple-mcp'); ?></label></td>
                 </tr>
                 <tr>
-                    <th scope="row">Шлях ендпоінта</th>
+                    <th scope="row"><?php esc_html_e('Endpoint path', 'simple-mcp'); ?></th>
                     <td><input type="text" name="path" value="<?php echo esc_attr($o['path']); ?>" class="regular-text">
-                        <p class="description">Частина URL після домену. За замовчуванням <code>simple-mcp</code>.</p></td>
+                        <p class="description"><?php echo self::html(__('The part of the URL after the domain. Default: <code>simple-mcp</code>.', 'simple-mcp')); ?></p></td>
                 </tr>
                 <tr>
                     <th scope="row">Deny-list</th>
                     <td><textarea name="deny_list" rows="5" class="large-text code"><?php echo esc_textarea(implode("\n", (array) $o['deny_list'])); ?></textarea>
-                        <p class="description">По одному префіксу команди на рядок. Блокується, якщо команда починається з цього. Стосується <code>wp_cli</code> (усіх ключів, включно з адмінськими).</p></td>
+                        <p class="description"><?php echo self::html(__('One command prefix per line. A command that starts with one is blocked. Applies to <code>wp_cli</code> (all keys, administrators\' included).', 'simple-mcp')); ?></p></td>
                 </tr>
                 <tr>
                     <th scope="row">IP-allowlist</th>
                     <td><textarea name="ip_allowlist" rows="3" class="large-text code"><?php echo esc_textarea(implode("\n", (array) $o['ip_allowlist'])); ?></textarea>
-                        <p class="description">Порожньо = будь-який IP. Точні IPv4/IPv6 (у будь-якому записі, порівнюються нормалізовано) або CIDR обох версій (напр. <code>203.0.113.0/24</code>, <code>2001:db8::/32</code>).
-                            IP клієнта — <code>REMOTE_ADDR</code>, або з <code>X-Forwarded-For</code>, лише якщо запит прийшов від довіреного проксі.</p></td>
+                        <p class="description"><?php echo self::html(__('Empty = any IP. Exact IPv4/IPv6 addresses (in any notation, compared normalized) or CIDR of both versions (e.g. <code>203.0.113.0/24</code>, <code>2001:db8::/32</code>). The client IP is <code>REMOTE_ADDR</code>, or the one from <code>X-Forwarded-For</code> only when the request came from a trusted proxy.', 'simple-mcp')); ?></p></td>
                 </tr>
                 <tr>
-                    <th scope="row">Довірені проксі</th>
+                    <th scope="row"><?php esc_html_e('Trusted proxies', 'simple-mcp'); ?></th>
                     <td>
                         <?php if ($proxies): ?>
                             <code><?php echo esc_html(implode(', ', $proxies)); ?></code>
                         <?php else: ?>
-                            <span class="description">не задано — <code>X-Forwarded-For</code> / <code>X-Forwarded-Proto</code> ігноруються</span>
+                            <span class="description"><?php echo self::html(__('not set: <code>X-Forwarded-For</code> / <code>X-Forwarded-Proto</code> are ignored', 'simple-mcp')); ?></span>
                         <?php endif; ?>
-                        <p class="description">Лише перегляд: задається в wp-config, напр. <code>define('SIMPLE_MCP_TRUSTED_PROXIES', '173.245.48.0/20, 10.0.0.1');</code>
-                            Від цих адрес (IP або CIDR) враховуються <code>X-Forwarded-For</code> (крайня права недовірена адреса) і <code>X-Forwarded-Proto</code>.</p>
-                        <p class="description">Цей запит: IP клієнта <code><?php echo esc_html(Simple_MCP_Auth::client_ip()); ?></code>
-                            (REMOTE_ADDR <code><?php echo esc_html((string) ($_SERVER['REMOTE_ADDR'] ?? '')); ?></code>),
-                            HTTPS: <?php echo Simple_MCP_Auth::request_is_https() ? 'так' : 'ні'; ?>.</p>
+                        <p class="description"><?php
+                            /* translators: %s: an example line for wp-config.php */
+                            echo self::html(sprintf(__('View only: set in wp-config, e.g. %s From these addresses (IP or CIDR) <code>X-Forwarded-For</code> (the rightmost untrusted address) and <code>X-Forwarded-Proto</code> are taken into account.', 'simple-mcp'),
+                                "<code>define('SIMPLE_MCP_TRUSTED_PROXIES', '173.245.48.0/20, 10.0.0.1');</code>")); ?></p>
+                        <p class="description"><?php
+                            /* translators: 1: client IP, 2: REMOTE_ADDR, 3: yes or no */
+                            echo self::html(sprintf(__('This request: client IP %1$s (REMOTE_ADDR %2$s), HTTPS: %3$s.', 'simple-mcp'),
+                                '<code>' . esc_html(Simple_MCP_Auth::client_ip()) . '</code>',
+                                '<code>' . esc_html((string) ($_SERVER['REMOTE_ADDR'] ?? '')) . '</code>',
+                                Simple_MCP_Auth::request_is_https() ? esc_html__('yes', 'simple-mcp') : esc_html__('no', 'simple-mcp'))); ?></p>
                     </td>
                 </tr>
                 <tr>
-                    <th scope="row">Ліміт запитів</th>
-                    <td><input type="number" name="rate_limit" value="<?php echo esc_attr($o['rate_limit']); ?>" min="0" class="small-text"> / хв на користувача <span class="description">(0 = без ліміту)</span>
-                        <p class="description">Кожен HTTP-запит; у JSON-RPC-батчі (протокол 2025-03-26, до <?php echo (int) Simple_MCP_Endpoint::BATCH_MAX; ?> повідомлень) — ще й кожен tools/call. Після <?php echo (int) Simple_MCP_Auth::LOCKOUT_MAX; ?> невдалих спроб автентифікації за <?php echo (int) (Simple_MCP_Auth::LOCKOUT_WINDOW / 60); ?> хв IP отримує 429 до кінця вікна.</p></td>
+                    <th scope="row"><?php esc_html_e('Rate limit', 'simple-mcp'); ?></th>
+                    <td><input type="number" name="rate_limit" value="<?php echo esc_attr($o['rate_limit']); ?>" min="0" class="small-text"> <?php esc_html_e('/ min per user', 'simple-mcp'); ?> <span class="description"><?php esc_html_e('(0 = no limit)', 'simple-mcp'); ?></span>
+                        <p class="description"><?php
+                            /* translators: 1: messages in a batch, 2: failed attempts, 3: minutes */
+                            echo esc_html(sprintf(__('Every HTTP request; in a JSON-RPC batch (protocol 2025-03-26, up to %1$d messages) also every tools/call. After %2$d failed authentication attempts within %3$d min an IP gets 429 until the window ends.', 'simple-mcp'),
+                                Simple_MCP_Endpoint::BATCH_MAX, Simple_MCP_Auth::LOCKOUT_MAX, intdiv(Simple_MCP_Auth::LOCKOUT_WINDOW, 60))); ?></p></td>
                 </tr>
                 <tr>
-                    <th scope="row">Зберігати журнал</th>
-                    <td><input type="number" name="log_retention_days" value="<?php echo esc_attr((string) Simple_MCP_Audit::retention_days()); ?>" min="0" max="3650" class="small-text"> днів <span class="description">(0 = не видаляти)</span>
-                        <p class="description">Старіші записи видаляє автоматичне прибирання (нижче), поки воно ввімкнене.</p></td>
+                    <th scope="row"><?php esc_html_e('Keep the log', 'simple-mcp'); ?></th>
+                    <td><input type="number" name="log_retention_days" value="<?php echo esc_attr((string) Simple_MCP_Audit::retention_days()); ?>" min="0" max="3650" class="small-text"> <?php esc_html_e('days', 'simple-mcp'); ?> <span class="description"><?php esc_html_e('(0 = never delete)', 'simple-mcp'); ?></span>
+                        <p class="description"><?php esc_html_e('Older entries are deleted by the automatic cleanup (below) while it is on.', 'simple-mcp'); ?></p></td>
                 </tr>
                 <tr>
-                    <th scope="row">Автоматичне прибирання</th>
-                    <td><label><input type="checkbox" name="housekeeping" value="1" <?php checked(Simple_MCP::housekeeping_enabled()); ?>> увімкнено</label>,
-                        <select name="housekeeping_every" aria-label="Як часто прибирати">
-                            <?php foreach (self::HOUSEKEEPING_LABELS as $every => $label): ?>
+                    <th scope="row"><?php esc_html_e('Automatic cleanup', 'simple-mcp'); ?></th>
+                    <td><label><input type="checkbox" name="housekeeping" value="1" <?php checked(Simple_MCP::housekeeping_enabled()); ?>> <?php esc_html_e('on', 'simple-mcp'); ?></label>,
+                        <select name="housekeeping_every" aria-label="<?php esc_attr_e('How often to clean up', 'simple-mcp'); ?>">
+                            <?php foreach (self::housekeeping_labels() as $every => $label): ?>
                                 <option value="<?php echo esc_attr($every); ?>" <?php selected(Simple_MCP::housekeeping_every(), $every); ?>><?php echo esc_html($label); ?></option>
                             <?php endforeach; ?>
                         </select>
-                        <p class="description">Видаляє записи журналу, старіші за «Зберігати журнал», прострочені коди й токени OAuth, підключення відкликаних ключів, клієнтів OAuth без підключень, старших за 30 днів, і покинуті частинкові завантаження. Запускається подією WP-Cron <code>simple_mcp_prune</code>, а якщо WP-Cron вимкнено (<code>DISABLE_WP_CRON</code>), — самим плагіном після запитів агентів і при відкритті цієї сторінки, не частіше за обраний інтервал. Вимкнене — нічого з цього не чиститься само; журнал можна очистити вручну на вкладці «Журнал».</p>
+                        <p class="description"><?php
+                            /* translators: %s: link to the Log tab */
+                            echo self::html(sprintf(__('Deletes log entries older than “Keep the log”, expired OAuth codes and tokens, connections of revoked keys, OAuth clients without connections older than 30 days, and abandoned chunked uploads. Run by the WP-Cron event <code>simple_mcp_prune</code>, and where WP-Cron is off (<code>DISABLE_WP_CRON</code>) by the plugin itself after agent requests and when this page is opened, no more often than the chosen interval. Off: none of this is cleaned up by itself; the log can be cleared by hand on the %s tab.', 'simple-mcp'), self::tab_link('log'))); ?></p>
                         <?php $pruned = Simple_MCP::last_housekeeping(); ?>
-                        <p class="description">Востаннє: <?php echo $pruned ? esc_html(wp_date('d.m.Y H:i', $pruned)) : 'ще не було'; ?>.</p></td>
+                        <p class="description"><?php
+                            /* translators: %s: date and time, or "never" */
+                            echo esc_html(sprintf(__('Last run: %s.', 'simple-mcp'), $pruned ? wp_date('d.m.Y H:i', $pruned) : __('never', 'simple-mcp'))); ?></p></td>
                 </tr>
                 <?php
                 $cli_info = method_exists('Simple_MCP', 'cli_info') ? Simple_MCP::cli_info() : [];
-                foreach (['wp' => ['wp_bin', 'Шлях до wp', 'авто (напр. /opt/homebrew/bin/wp)', 'SIMPLE_MCP_WP_BIN', 'Порожньо = автовизначення. Заповни, якщо wp не в PATH веб-сервера.'],
-                          'php' => ['php_bin', 'Шлях до php (CLI)', 'авто (напр. /opt/homebrew/bin/php)', 'SIMPLE_MCP_PHP_BIN', 'CLI-php для wp-cli. Порожньо = автовизначення (php тієї ж версії major.minor, що й сайт).']]
+                foreach (['wp' => ['wp_bin', __('Path to wp', 'simple-mcp'), __('auto (e.g. /opt/homebrew/bin/wp)', 'simple-mcp'), 'SIMPLE_MCP_WP_BIN', __('Empty = auto-detect. Fill it in if wp is not in the web server\'s PATH.', 'simple-mcp')],
+                          'php' => ['php_bin', __('Path to php (CLI)', 'simple-mcp'), __('auto (e.g. /opt/homebrew/bin/php)', 'simple-mcp'), 'SIMPLE_MCP_PHP_BIN', __('CLI PHP for wp-cli. Empty = auto-detect (php of the same major.minor version as the site).', 'simple-mcp')]]
                          as $kind => [$key, $label, $ph, $const, $hint]):
                     $locked = self::bin_const($kind);
                 ?>
@@ -623,23 +681,32 @@ class Simple_MCP_Admin {
                     <th scope="row"><?php echo esc_html($label); ?></th>
                     <td><input type="text" name="<?php echo esc_attr($key); ?>" value="<?php echo esc_attr($locked !== '' ? $locked : (string) $o[$key]); ?>" class="regular-text" placeholder="<?php echo esc_attr($ph); ?>" <?php disabled($locked !== ''); ?>>
                         <?php if ($locked !== ''): ?>
-                            <p class="description">Задано константою <code><?php echo esc_html($const); ?></code> у wp-config — має пріоритет, тут не змінюється.</p>
+                            <p class="description"><?php
+                                /* translators: %s: a constant name (SIMPLE_MCP_WP_BIN) */
+                                echo self::html(sprintf(__('Set by the %s constant in wp-config: it takes priority and cannot be changed here.', 'simple-mcp'), '<code>' . esc_html($const) . '</code>')); ?></p>
                         <?php else: ?>
-                            <p class="description"><?php echo esc_html($hint); ?> Шлях з налаштувань приймається лише абсолютний, до файлу <?php echo $kind === 'php' ? 'php/php8.x (CLI-php)' : 'wp/wp-cli.phar (WP-CLI)'; ?>, який існує й запускається (під open_basedir перевіряється пробним запуском); константа <code><?php echo esc_html($const); ?></code> у wp-config має пріоритет.</p>
+                            <p class="description"><?php
+                                /* translators: 1: a hint sentence, 2: file names (wp/wp-cli.phar), 3: a constant name */
+                                echo self::html(sprintf(__('%1$s A path from the settings is accepted only if it is absolute and leads to a %2$s file that exists and runs (under open_basedir it is checked with a test run); the %3$s constant in wp-config takes priority.', 'simple-mcp'),
+                                    esc_html($hint), $kind === 'php' ? 'php/php8.x (CLI-php)' : 'wp/wp-cli.phar (WP-CLI)', '<code>' . esc_html($const) . '</code>')); ?></p>
                         <?php endif; ?>
                         <?php if (!empty($cli_info[$kind])): ?>
-                            <p class="description">Зараз: <code><?php echo esc_html((string) $cli_info[$kind]); ?></code> (<?php echo esc_html(self::bin_source_label($kind)); ?><?php
-                                if ($kind === 'php' && !empty($cli_info['php_version'])) echo esc_html(', PHP ' . $cli_info['php_version']); ?>)</p>
+                            <p class="description"><?php
+                                /* translators: 1: a path, 2: where it comes from (settings, auto-detected), with the PHP version */
+                                echo self::html(sprintf(__('Now: %1$s (%2$s)', 'simple-mcp'), '<code>' . esc_html((string) $cli_info[$kind]) . '</code>',
+                                    esc_html(self::bin_source_label($kind) . ($kind === 'php' && !empty($cli_info['php_version']) ? ', PHP ' . $cli_info['php_version'] : '')))); ?></p>
                             <?php if ($kind === 'php' && isset($cli_info['php_matches']) && $cli_info['php_matches'] === false): ?>
-                                <p class="description" style="color:#b32d2e">Увага: CLI-php версії <?php echo esc_html(PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION); ?> (як у сайту) не знайдено — wp-cli запускатиметься іншою версією<?php
-                                    echo !empty($cli_info['php_version']) ? ' (' . esc_html((string) $cli_info['php_version']) . ')' : ''; ?>, і перевірки платформи теми/composer можуть падати. Вкажи шлях вручну або константу <code>SIMPLE_MCP_PHP_BIN</code>.</p>
+                                <p class="description" style="color:#b32d2e"><?php
+                                    /* translators: 1: the site's PHP version (8.3), 2: the version found, in brackets, or nothing */
+                                    echo self::html(sprintf(__('Warning: CLI PHP %1$s (the site\'s version) was not found, so wp-cli will run with another version%2$s, and theme or composer platform checks may fail. Set the path by hand or the <code>SIMPLE_MCP_PHP_BIN</code> constant.', 'simple-mcp'),
+                                        esc_html(PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION), !empty($cli_info['php_version']) ? ' (' . esc_html((string) $cli_info['php_version']) . ')' : '')); ?></p>
                             <?php endif; ?>
                         <?php endif; ?>
                     </td>
                 </tr>
                 <?php endforeach; ?>
             </table>
-            <?php submit_button('Зберегти'); ?>
+            <?php submit_button(__('Save', 'simple-mcp')); ?>
         </form>
         <?php
     }
@@ -657,38 +724,38 @@ class Simple_MCP_Admin {
         $from_c = $total ? ($offset + 1) : 0;
         $to_c   = $offset + count($rows);
         ?>
-        <h2 id="simple-mcp-log">Останні виклики</h2>
+        <h2 id="simple-mcp-log"><?php esc_html_e('Recent calls', 'simple-mcp'); ?></h2>
 
         <?php if (isset($_GET['log_cleared'])): ?>
-            <div class="notice notice-success is-dismissible"><p>Журнал очищено.</p></div>
+            <div class="notice notice-success is-dismissible"><p><?php esc_html_e('Log cleared.', 'simple-mcp'); ?></p></div>
         <?php endif; ?>
 
         <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin:8px 0 12px">
             <form method="get" action="<?php echo esc_url(admin_url('options-general.php')); ?>" style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:0">
                 <input type="hidden" name="page" value="simple-mcp">
                 <input type="hidden" name="tab" value="log">
-                <label style="display:flex;flex-direction:column;font-size:12px;color:#555">Від
+                <label style="display:flex;flex-direction:column;font-size:12px;color:#555"><?php esc_html_e('From', 'simple-mcp'); ?>
                     <input type="date" name="log_from" value="<?php echo esc_attr($from); ?>" max="<?php echo esc_attr($to ?: ''); ?>"></label>
-                <label style="display:flex;flex-direction:column;font-size:12px;color:#555">До
+                <label style="display:flex;flex-direction:column;font-size:12px;color:#555"><?php esc_html_e('To', 'simple-mcp'); ?>
                     <input type="date" name="log_to" value="<?php echo esc_attr($to); ?>" min="<?php echo esc_attr($from ?: ''); ?>"></label>
-                <button class="button">Фільтрувати</button>
+                <button class="button"><?php esc_html_e('Filter', 'simple-mcp'); ?></button>
                 <?php if ($from !== '' || $to !== ''): ?>
-                    <a class="button button-link" href="<?php echo esc_url(self::tab_url('log')); ?>">Скинути</a>
+                    <a class="button button-link" href="<?php echo esc_url(self::tab_url('log')); ?>"><?php esc_html_e('Reset', 'simple-mcp'); ?></a>
                 <?php endif; ?>
             </form>
             <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" style="margin:0"
-                  onsubmit="return confirm('Очистити весь журнал викликів? Дію не можна скасувати.')">
+                  onsubmit="return confirm(<?php echo esc_attr(wp_json_encode(__('Clear the whole call log? This cannot be undone.', 'simple-mcp'))); ?>)">
                 <?php wp_nonce_field('simple_mcp_clear_log'); ?>
                 <input type="hidden" name="action" value="simple_mcp_clear_log">
-                <button class="button button-link-delete"<?php disabled($total, 0); ?>>Очистити лог</button>
+                <button class="button button-link-delete"<?php disabled($total, 0); ?>><?php esc_html_e('Clear log', 'simple-mcp'); ?></button>
             </form>
         </div>
 
         <table class="widefat striped">
-            <thead><tr><th style="width:150px">Час</th><th>Користувач</th><th>IP</th><th>Інструмент</th><th>Статус</th><th style="width:70px">Тривалість</th><th>Аргументи / деталі</th></tr></thead>
+            <thead><tr><th style="width:150px"><?php esc_html_e('Time', 'simple-mcp'); ?></th><th><?php esc_html_e('User', 'simple-mcp'); ?></th><th>IP</th><th><?php esc_html_e('Tool', 'simple-mcp'); ?></th><th><?php esc_html_e('Status', 'simple-mcp'); ?></th><th style="width:70px"><?php esc_html_e('Duration', 'simple-mcp'); ?></th><th><?php esc_html_e('Arguments / details', 'simple-mcp'); ?></th></tr></thead>
             <tbody>
             <?php if (!$rows): ?>
-                <tr><td colspan="7" style="color:#777;padding:14px"><?php echo ($from !== '' || $to !== '') ? 'За обраний період викликів немає.' : 'Викликів ще не було.'; ?></td></tr>
+                <tr><td colspan="7" style="color:#777;padding:14px"><?php echo ($from !== '' || $to !== '') ? esc_html__('No calls in the chosen period.', 'simple-mcp') : esc_html__('No calls yet.', 'simple-mcp'); ?></td></tr>
             <?php else: foreach ($rows as $row): ?>
                 <tr>
                     <td><?php echo esc_html($row->created_at); ?></td>
@@ -700,18 +767,20 @@ class Simple_MCP_Admin {
                             echo '<a href="' . esc_url($edit) . '">' . esc_html($login) . '</a>';
                         } elseif ($login !== '') {
                             // користувача видалено (або немає права редагувати) — просто текст
-                            echo esc_html($login) . ' <span style="color:#999" title="користувача більше немає">⚑</span>';
+                            echo esc_html($login) . ' <span style="color:#999" title="' . esc_attr__('the user no longer exists', 'simple-mcp') . '">⚑</span>';
                         } else {
                             echo '<span style="color:#999">—</span>';
                         }
                         if (!empty($row->key_id)) {
-                            echo '<br><span style="color:#777;font-size:11px" title="id ключа">🔑 ' . esc_html((string) $row->key_id) . '</span>';
+                            echo '<br><span style="color:#777;font-size:11px" title="' . esc_attr__('key id', 'simple-mcp') . '">🔑 ' . esc_html((string) $row->key_id) . '</span>';
                         }
                     ?></td>
                     <td><?php echo esc_html($row->ip); ?></td>
                     <td><code><?php echo esc_html($row->tool); ?></code></td>
                     <td><?php echo $row->status === 'ok' ? '✅' : '⚠️'; ?> <?php echo esc_html($row->status); ?></td>
-                    <td><?php echo (isset($row->duration_ms) && $row->duration_ms !== null && $row->duration_ms !== '') ? esc_html(number_format_i18n((int) $row->duration_ms) . ' мс') : '<span style="color:#999">—</span>'; ?></td>
+                    <td><?php echo (isset($row->duration_ms) && $row->duration_ms !== null && $row->duration_ms !== '') ? esc_html(sprintf(
+                        /* translators: %s: a duration in milliseconds */
+                        __('%s ms', 'simple-mcp'), number_format_i18n((int) $row->duration_ms))) : '<span style="color:#999">—</span>'; ?></td>
                     <td style="max-width:420px;overflow:hidden"><code style="font-size:11px"><?php echo esc_html(mb_substr((string) $row->args, 0, 200)); ?></code>
                         <?php if (!empty($row->detail)): ?>
                             <div style="margin-top:3px;font-size:11px;color:#555"><?php echo esc_html(mb_substr((string) $row->detail, 0, 300)); ?></div>
@@ -724,7 +793,9 @@ class Simple_MCP_Admin {
 
         <?php if ($total): ?>
             <div class="tablenav" style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
-                <span class="displaying-num"><?php echo esc_html(sprintf('%d–%d з %d', $from_c, $to_c, $total)); ?></span>
+                <span class="displaying-num"><?php
+                    /* translators: 1: first row, 2: last row, 3: all rows */
+                    echo esc_html(sprintf(__('%1$d–%2$d of %3$d', 'simple-mcp'), $from_c, $to_c, $total)); ?></span>
                 <?php if ($pages > 1):
                     $links = paginate_links([
                         'base'      => add_query_arg(['log_page' => '%#%'], self::tab_url('log')),
